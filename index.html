@@ -348,9 +348,9 @@
                         </div>
                     </div>
 
-                    <!-- Footer Aksi Kartu Detail: Tombol Cek QR Invitation (Isi Kolom T), Salin & Kembali -->
+                    <!-- Footer Aksi Kartu Detail: Tombol Cek QR Invitation, Salin & Kembali -->
                     <div class="pt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-ice-200">
-                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                        <div class="flex flex-wrap items-center gap-2">
                             <button type="button" id="btn-cek-qr-invitation" onclick="handleCekQrInvitationClick(event)"
                                 class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-azure-600 to-azure-500 hover:from-azure-700 hover:to-azure-600 active:scale-[0.98] text-white text-xs sm:text-sm font-display font-bold shadow-sm transition">
                                 <i class="fa-solid fa-image"></i>
@@ -360,20 +360,6 @@
                             <button type="button" onclick="copyGuestSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-azure-50 hover:bg-azure-100 text-azure-700 border border-ice-300 text-xs font-semibold transition">
                                 <i class="fa-regular fa-copy"></i> <span id="copy-label">Salin Info</span>
                             </button>
-
-                            <!-- Kotak hasil isi Kolom T saat tombol Cek QR Invitation ditekan -->
-                            <div id="kartu-png-link-box" class="hidden w-full mt-1 p-3 rounded-xl bg-ice-50 border border-ice-300 flex items-center justify-between gap-2 text-xs">
-                                <div class="min-w-0 flex-1">
-                                    <span id="kartu-png-link-label" class="block text-[10px] font-bold uppercase tracking-wider text-azure-700">Isi Kolom T (Link Kartu PNG)</span>
-                                    <a id="kartu-png-link-value" href="#" target="_blank" rel="noopener noreferrer"
-                                       class="font-mono text-skyline-900 hover:text-azure-600 underline break-all"></a>
-                                    <p id="kartu-png-text-value" class="hidden font-medium text-skyline-900 break-words"></p>
-                                </div>
-                                <button type="button" onclick="copyKartuPngLink()" title="Salin Isi Kolom T"
-                                    class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-azure-100 text-azure-700 border border-ice-300 font-semibold shrink-0 transition">
-                                    <i class="fa-regular fa-copy"></i>
-                                </button>
-                            </div>
                         </div>
 
                         <button type="button" onclick="closeDetailCard()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ice-50 hover:bg-azure-100 text-skyline-700 hover:text-skyline-900 border border-ice-300 text-xs font-semibold transition ml-auto">
@@ -438,7 +424,7 @@
         const SHEET_CHECKIN = 'Guest_Checkin';
         const SHEET_SOUVENIR = 'Souvenir_Redemption';
 
-        const LOCAL_STORAGE_KEY = 'louis_birthday_guests_jsonp_v3';
+        const LOCAL_STORAGE_KEY = 'louis_birthday_guests_jsonp_v4';
         const AUTO_SYNC_INTERVAL_MS = 15000;
         const JSONP_TIMEOUT_MS = 8000;
 
@@ -473,7 +459,7 @@
                 kategori: "Keluarga", no_meja: "3", qty_dewasa: 1, qty_anak: 0, qty_suster: 0,
                 qty_souvenir: 1, qty_souvenir_sekolah: 0, waktu_checkin: "25/11/2026 23:16:32",
                 sudah_checkin: "Sudah", petugas_checkin: "Gloria", waktu_souvenir: "",
-                sudah_souvenir: "", petugas_souvenir: "", qr_url: "", link_kartu_png: "", col_t_raw: "Lihat Kartu PNG"
+                sudah_souvenir: "", petugas_souvenir: "", qr_url: "", link_kartu_png: ""
             }
         ];
 
@@ -541,7 +527,7 @@
         }
 
         // =========================================================================
-        // MESIN JSONP & EKSTRAKSI HYPERLINK HTML UNTUK KOLOM T
+        // MESIN JSONP & EKSTRAKSI HYPERLINK HTML UNTUK KOLOM T ("Link Kartu PNG")
         // =========================================================================
         function ensureGoogleVisualizationNamespace() {
             window.google = window.google || {};
@@ -638,8 +624,7 @@
             });
         }
 
-        // Mengambil URL asli dari rich-text hyperlink / =HYPERLINK() pada Kolom T (index 19)
-        // karena endpoint tqx=out:json hanya mengembalikan teks label ("Lihat Kartu PNG")
+        // Mengambil URL link sesuai sel & baris kolom "Link Kartu PNG" (kolom T) dari HTML gviz
         async function fetchColumnTHyperlinksViaHtml() {
             const byIdQr = new Map();
             const byRowNumber = new Map();
@@ -657,21 +642,30 @@
                 const doc = parser.parseFromString(htmlText, 'text/html');
                 const rows = Array.from(doc.querySelectorAll('table tr'));
 
+                // Cari indeks kolom header "Link Kartu PNG" secara dinamis, default kolom ke-20 (index 19 / Kolom T)
+                let linkColIdx = 19;
+                const firstRowCells = Array.from(rows[0]?.querySelectorAll('td, th') || []);
+                const foundHeaderIdx = firstRowCells.findIndex(cell =>
+                    /link\s*kartu\s*png/i.test((cell.textContent || '').trim())
+                );
+                if (foundHeaderIdx >= 0) {
+                    linkColIdx = foundHeaderIdx;
+                }
+
                 rows.forEach((tr, idx) => {
                     const cells = Array.from(tr.querySelectorAll('td, th'));
-                    if (cells.length <= 19) return;
+                    if (cells.length <= linkColIdx) return;
 
                     const idQrText = (cells[0]?.textContent || '').trim();
                     if (!idQrText || idQrText.toLowerCase() === 'id_qr') return;
 
-                    const colTCell = cells[19]; // Kolom T (index 19)
-                    const anchor = colTCell.querySelector('a[href]');
-                    const rawText = (colTCell.textContent || '').trim();
+                    const targetCell = cells[linkColIdx];
+                    const anchor = targetCell.querySelector('a[href]');
+                    const rawText = (targetCell.textContent || '').trim();
 
                     let extracted = '';
                     if (anchor) {
                         const rawHref = anchor.getAttribute('href') || '';
-                        // Bersihkan redirect Google jika ada (?q=...)
                         try {
                             const parsedHref = new URL(rawHref, 'https://docs.google.com');
                             if (parsedHref.hostname.includes('google.com') && parsedHref.pathname === '/url' && parsedHref.searchParams.get('q')) {
@@ -690,16 +684,14 @@
                     }
 
                     const normalized = normalizeInvitationUrl(extracted);
-                    const finalValue = normalized || rawText;
-
-                    if (finalValue) {
-                        byIdQr.set(idQrText.toLowerCase(), finalValue);
-                        byRowNumber.set(idx + 1, finalValue);
+                    if (normalized) {
+                        byIdQr.set(idQrText.toLowerCase(), normalized);
+                        byRowNumber.set(idx + 1, normalized);
                     }
                 });
             } catch (err) {
                 clearTimeout(timer);
-                console.warn('Info: Ekstraksi HTML Kolom T tidak tersedia:', err.message);
+                console.warn('Info: Ekstraksi HTML Link Kartu PNG tidak tersedia:', err.message);
             }
 
             return { byIdQr, byRowNumber };
@@ -781,7 +773,6 @@
             }
         }
 
-        // Memuat Guest_Database (JSONP + HTML hyperlink Kolom T) dan sheet sekunder
         async function syncAllSheets(isManualRefresh = false) {
             if (isSyncInProgress && !isManualRefresh) return;
             isSyncInProgress = true;
@@ -794,7 +785,6 @@
             }
 
             try {
-                // Muat tabel JSONP Guest_Database & ekstraksi hyperlink Kolom T secara paralel
                 const [dbTable, colTHtmlMap] = await Promise.all([
                     loadSheetViaJsonpIsolated(SHEET_DATABASE, JSONP_TIMEOUT_MS),
                     fetchColumnTHyperlinksViaHtml()
@@ -878,7 +868,7 @@
         }
 
         // =========================================================================
-        // PARSING DATA GVIZ & EKSTRAKSI ISI KOLOM T (INDEX 19)
+        // PARSING DATA GVIZ & LINK SESUAI SEL DAN BARIS "Link Kartu PNG"
         // =========================================================================
         function getCellText(row, idx) {
             if (!row || !row.c || !row.c[idx]) return '';
@@ -943,15 +933,9 @@
             return clean;
         }
 
-        // Mengambil isi kolom T (baik berupa URL hyperlink maupun teks isi sel kolom T)
-        function getGuestColumnTContent(guest) {
-            if (!guest) return { url: '', text: '' };
-            const urlFromColT = normalizeInvitationUrl(guest.link_kartu_png);
-            const rawTextColT = String(guest.col_t_raw || '').trim();
-            return {
-                url: urlFromColT,
-                text: urlFromColT || rawTextColT
-            };
+        function getGuestKartuPngUrl(guest) {
+            if (!guest) return '';
+            return normalizeInvitationUrl(guest.link_kartu_png);
         }
 
         function parseIntSafe(val) {
@@ -964,6 +948,13 @@
             const rows = table?.rows || [];
             const guests = [];
 
+            // Temukan indeks kolom "Link Kartu PNG" dari header tabel gviz jika ada, default index 19 (Kolom T)
+            const gvizCols = table?.cols || [];
+            const foundGvizLinkIdx = gvizCols.findIndex(col =>
+                /link\s*kartu\s*png/i.test((col.label || '').trim())
+            );
+            const linkColIdx = foundGvizLinkIdx >= 0 ? foundGvizLinkIdx : 19;
+
             rows.forEach((row, rowIdx) => {
                 const id_qr = getCellText(row, 0);
                 const no_undangan = getCellText(row, 1);
@@ -975,19 +966,11 @@
 
                 const sheetRowNumber = rowIdx + 2;
 
-                // Prioritas pengambilan Kolom T (index 19):
-                // 1. URL dari properti JSONP cell (jika ada)
-                // 2. URL asli dari HTML <a href> Kolom T (jika teks sel berupa rich-text hyperlink "Lihat Kartu PNG")
-                // 3. Teks mentah sel Kolom T
-                const jsonpColTUrl = extractUrlFromCell(row, 19);
-                const htmlColTValue = colTHtmlMap.byIdQr.get(id_qr.toLowerCase())
+                const jsonpLinkUrl = extractUrlFromCell(row, linkColIdx);
+                const htmlLinkUrl = colTHtmlMap.byIdQr.get(id_qr.toLowerCase())
                     || colTHtmlMap.byRowNumber.get(sheetRowNumber)
                     || '';
-                const rawColTText = getCellText(row, 19);
-
-                const resolvedColTUrl = jsonpColTUrl
-                    || (/^https?:\/\//i.test(htmlColTValue) ? htmlColTValue : '');
-                const resolvedColTRaw = resolvedColTUrl || htmlColTValue || rawColTText;
+                const resolvedLinkUrl = normalizeInvitationUrl(jsonpLinkUrl || htmlLinkUrl);
 
                 guests.push({
                     sheet_row: sheetRowNumber,
@@ -1009,8 +992,7 @@
                     sudah_souvenir: getCellText(row, 15),
                     petugas_souvenir: getCellText(row, 16),
                     qr_url: extractUrlFromCell(row, 17),
-                    link_kartu_png: resolvedColTUrl,
-                    col_t_raw: resolvedColTRaw
+                    link_kartu_png: resolvedLinkUrl
                 });
             });
 
@@ -1306,7 +1288,7 @@
         }
 
         // =========================================================================
-        // KARTU DETAIL TAMU & TOMBOL CEK QR INVITATION (ISI KOLOM T)
+        // KARTU DETAIL TAMU & TOMBOL CEK QR INVITATION (BUKA TAB BARU LANGSUNG)
         // =========================================================================
         function showGuestDetail(guest, shouldScroll = true) {
             selectedGuest = guest;
@@ -1393,82 +1375,23 @@
                 petugasSouvenirEl.classList.add('hidden');
             }
 
-            // Reset kotak tampilan isi Kolom T setiap kali ganti tamu
-            const linkBox = document.getElementById('kartu-png-link-box');
-            const linkValueEl = document.getElementById('kartu-png-link-value');
-            const textValueEl = document.getElementById('kartu-png-text-value');
-            linkBox.classList.add('hidden');
-            linkValueEl.textContent = '';
-            linkValueEl.href = '#';
-            linkValueEl.classList.remove('hidden');
-            textValueEl.textContent = '';
-            textValueEl.classList.add('hidden');
-
             if (shouldScroll) {
                 section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
         }
 
-        // Saat "Cek QR Invitation" ditekan, keluarkan isi Kolom T (Guest_Database)
+        // Langsung buka link tab baru sesuai sel dan baris kolom "Link Kartu PNG" tanpa menampilkan tulisan
         function handleCekQrInvitationClick(event) {
             if (event) event.preventDefault();
             if (!selectedGuest) return;
 
-            const colRef = selectedGuest.sheet_row ? `T${selectedGuest.sheet_row}` : 'T';
-            const colTData = getGuestColumnTContent(selectedGuest);
-
-            if (!colTData.url && !colTData.text) {
-                showToast(`Isi Kolom ${colRef} kosong untuk tamu ini`, 'warning');
+            const targetUrl = getGuestKartuPngUrl(selectedGuest);
+            if (!targetUrl) {
+                showToast('Link Kartu PNG pada baris tamu ini belum tersedia', 'warning');
                 return;
             }
 
-            const linkBox = document.getElementById('kartu-png-link-box');
-            const labelEl = document.getElementById('kartu-png-link-label');
-            const linkValueEl = document.getElementById('kartu-png-link-value');
-            const textValueEl = document.getElementById('kartu-png-text-value');
-
-            labelEl.textContent = `Isi Kolom ${colRef} (Link Kartu PNG)`;
-
-            if (colTData.url) {
-                linkValueEl.href = colTData.url;
-                linkValueEl.textContent = colTData.url;
-                linkValueEl.classList.remove('hidden');
-                textValueEl.classList.add('hidden');
-                linkBox.classList.remove('hidden');
-
-                window.open(colTData.url, '_blank', 'noopener,noreferrer');
-                showToast(`Membuka isi Kolom ${colRef}`);
-            } else {
-                // Jika isi Kolom T berupa teks biasa (bukan URL), tampilkan teks isi Kolom T
-                linkValueEl.classList.add('hidden');
-                textValueEl.textContent = colTData.text;
-                textValueEl.classList.remove('hidden');
-                linkBox.classList.remove('hidden');
-
-                showToast(`Isi Kolom ${colRef}: ${colTData.text}`);
-            }
-        }
-
-        function copyKartuPngLink() {
-            const linkValueEl = document.getElementById('kartu-png-link-value');
-            const textValueEl = document.getElementById('kartu-png-text-value');
-            const valueToCopy = (!linkValueEl.classList.contains('hidden') && linkValueEl.textContent)
-                ? linkValueEl.textContent
-                : (textValueEl.textContent || '');
-
-            if (!valueToCopy) {
-                showToast('Tidak ada isi Kolom T untuk disalin', 'warning');
-                return;
-            }
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(valueToCopy).then(() => {
-                    showToast('Isi Kolom T berhasil disalin!');
-                }).catch(() => {
-                    fallbackCopyText(valueToCopy);
-                });
-            } else {
-                fallbackCopyText(valueToCopy);
-            }
+            window.open(targetUrl, '_blank', 'noopener,noreferrer');
         }
 
         function closeDetailCard() {
@@ -1479,7 +1402,6 @@
         function copyGuestSummary() {
             if (!selectedGuest) return;
             const g = selectedGuest;
-            const colTData = getGuestColumnTContent(g);
             const summary = [
                 `Louis Birthday — Info Tamu`,
                 `Nama: ${g.nama}`,
@@ -1489,8 +1411,7 @@
                 `No. Undangan: ${g.no_undangan || '-'} | No. Meja: ${g.no_meja}`,
                 `Qty: Dewasa ${g.qty_dewasa}, Anak ${g.qty_anak}, Suster ${g.qty_suster}`,
                 `Waktu Check-in: ${g.waktu_checkin || 'Belum check-in'}`,
-                `Waktu Penukaran Souvenir: ${g.waktu_souvenir || 'Belum tukar'}`,
-                `Link Kartu PNG (Kolom T): ${colTData.url || colTData.text || '-'}`
+                `Waktu Penukaran Souvenir: ${g.waktu_souvenir || 'Belum tukar'}`
             ].join('\n');
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1513,7 +1434,7 @@
             ta.select();
             try {
                 document.execCommand('copy');
-                showToast('Teks berhasil disalin!');
+                showToast('Ringkasan info tamu disalin!');
             } catch (e) {
                 showToast('Gagal menyalin teks', 'error');
             }
