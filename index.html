@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Louis Birthday — Guest Finder & QR Scanner</title>
+    <title>Louis Birthday — Guest Finder &amp; QR Scanner</title>
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -16,7 +16,7 @@
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
     <script>
-        // Konfigurasi palet tema terang dengan warna utama #16365d dan tipografi Inter / Plus Jakarta Sans
+        // Konfigurasi palet tema terang dengan warna utama #16365d
         tailwind.config = {
             theme: {
                 extend: {
@@ -48,7 +48,7 @@
                     }
                 }
             }
-        }
+        };
     </script>
     <style>
         /* Kustomisasi bingkai dan video QR Scanner */
@@ -115,13 +115,13 @@
                     <span id="status-text" class="text-skyline-700">Menghubungkan...</span>
                 </div>
 
-                <button onclick="toggleAutoSync()" id="btn-autosync" title="Aktif/Nonaktifkan Auto-Sync Setiap 15 Detik"
+                <button type="button" onclick="toggleAutoSync()" id="btn-autosync" title="Aktif/Nonaktifkan Auto-Sync Setiap 15 Detik"
                     class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-azure-50 hover:bg-azure-100 text-azure-700 border border-ice-300 transition text-xs font-semibold">
                     <i id="autosync-icon" class="fa-solid fa-bolt text-azure-600"></i>
                     <span id="autosync-label" class="hidden sm:inline">Live 15s</span>
                 </button>
 
-                <button onclick="syncAllSheets(true)" id="btn-refresh" title="Muat Ulang Data dari Google Sheets"
+                <button type="button" onclick="syncAllSheets(true)" id="btn-refresh" title="Muat Ulang Data dari Google Sheets"
                     class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-azure-50 active:scale-95 text-skyline-900 border border-ice-300 transition text-xs sm:text-sm font-semibold">
                     <i id="refresh-icon" class="fa-solid fa-rotate text-azure-600"></i>
                     <span class="hidden sm:inline">Refresh</span>
@@ -154,7 +154,7 @@
                         Belum berhasil memuat data live dari Google Sheets. Pastikan spreadsheet diatur ke <strong>"Anyone with the link" (Viewer)</strong> atau <strong>File &gt; Share &gt; Publish to web</strong>. Menampilkan data cadangan sementara.
                     </p>
                     <div class="pt-1 flex flex-wrap gap-2">
-                        <button onclick="syncAllSheets(true)" class="px-3 py-1.5 bg-azure-600 text-white rounded-xl font-semibold text-xs hover:bg-azure-700 transition shadow-sm">
+                        <button type="button" onclick="syncAllSheets(true)" class="px-3 py-1.5 bg-azure-600 text-white rounded-xl font-semibold text-xs hover:bg-azure-700 transition shadow-sm">
                             Coba Lagi Sekarang
                         </button>
                         <a href="https://docs.google.com/spreadsheets/d/1NAXkeZEdDrwDHe0yzmhwS1iTFymjlaxVD5M5F-FRZiE/edit" target="_blank" rel="noopener noreferrer"
@@ -177,14 +177,14 @@
                     <input type="text" id="search-input" autocomplete="off"
                         placeholder="Cari ID_QR (mis. GI-ABE-8637), Nama, atau No. Telepon..."
                         class="w-full pl-11 pr-10 py-3.5 bg-ice-50 border border-ice-300 rounded-2xl text-sm sm:text-base text-skyline-900 placeholder-skyline-500 focus:outline-none focus:bg-white focus:ring-2 focus:ring-azure-600 focus:border-azure-600 transition">
-                    <button id="btn-clear-search" onclick="clearSearch()" aria-label="Hapus pencarian"
+                    <button type="button" id="btn-clear-search" onclick="clearSearch()" aria-label="Hapus pencarian"
                         class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-skyline-500 hover:text-skyline-900">
                         <i class="fa-solid fa-circle-xmark text-lg"></i>
                     </button>
                 </div>
 
                 <!-- Tombol Scan QR Code Kamera -->
-                <button id="btn-toggle-scanner" onclick="toggleScanner()"
+                <button type="button" id="btn-toggle-scanner" onclick="toggleScanner()"
                     class="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-azure-600 to-azure-500 hover:from-azure-700 hover:to-azure-600 active:scale-[0.98] text-white font-display font-bold text-sm sm:text-base shadow-sm transition shrink-0">
                     <i class="fa-solid fa-qrcode text-lg"></i>
                     <span id="scanner-btn-label">Scan QR Code</span>
@@ -200,11 +200,11 @@
                             <span>Arahkan Kamera ke QR Code Undangan</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <button id="btn-switch-camera" onclick="switchCamera()"
+                            <button type="button" id="btn-switch-camera" onclick="switchCamera()"
                                 class="hidden px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-medium text-white">
                                 <i class="fa-solid fa-camera-rotate mr-1"></i> Ganti Kamera
                             </button>
-                            <button onclick="stopScanner()"
+                            <button type="button" onclick="stopScanner()"
                                 class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold">
                                 <i class="fa-solid fa-xmark mr-1"></i> Tutup
                             </button>
@@ -219,19 +219,19 @@
             <!-- Filter Kategori & Status Check-in -->
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-ice-200">
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full no-scrollbar" id="category-filters">
-                    <button onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill active px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-600 text-white transition shrink-0">
+                    <button type="button" onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill active px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-600 text-white transition shrink-0">
                         Semua
                     </button>
-                    <button onclick="setCategoryFilter('Keluarga Inti')" data-cat="Keluarga Inti" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0">
+                    <button type="button" onclick="setCategoryFilter('Keluarga Inti')" data-cat="Keluarga Inti" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0">
                         Keluarga Inti
                     </button>
-                    <button onclick="setCategoryFilter('Keluarga')" data-cat="Keluarga" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0">
+                    <button type="button" onclick="setCategoryFilter('Keluarga')" data-cat="Keluarga" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0">
                         Keluarga
                     </button>
-                    <button onclick="setCategoryFilter('Teman Parents')" data-cat="Teman Parents" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0">
+                    <button type="button" onclick="setCategoryFilter('Teman Parents')" data-cat="Teman Parents" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0">
                         Teman Parents
                     </button>
-                    <button onclick="setCategoryFilter('Teman Sekolah')" data-cat="Teman Sekolah" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0">
+                    <button type="button" onclick="setCategoryFilter('Teman Sekolah')" data-cat="Teman Sekolah" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0">
                         Teman Sekolah
                     </button>
                 </div>
@@ -363,7 +363,7 @@
                             <span id="no-qr-invitation-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ice-50 border border-ice-200 text-skyline-500 text-xs font-medium">
                                 <i class="fa-regular fa-image"></i> Link Kartu PNG belum tersedia
                             </span>
-                            <button onclick="copyGuestSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-azure-50 hover:bg-azure-100 text-azure-700 border border-ice-300 text-xs font-semibold transition">
+                            <button type="button" onclick="copyGuestSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-azure-50 hover:bg-azure-100 text-azure-700 border border-ice-300 text-xs font-semibold transition">
                                 <i class="fa-regular fa-copy"></i> <span id="copy-label">Salin Info</span>
                             </button>
 
@@ -381,7 +381,7 @@
                             </div>
                         </div>
 
-                        <button onclick="closeDetailCard()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ice-50 hover:bg-azure-100 text-skyline-700 hover:text-skyline-900 border border-ice-300 text-xs font-semibold transition ml-auto">
+                        <button type="button" onclick="closeDetailCard()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ice-50 hover:bg-azure-100 text-skyline-700 hover:text-skyline-900 border border-ice-300 text-xs font-semibold transition ml-auto">
                             <i class="fa-solid fa-list"></i> Kembali ke Daftar
                         </button>
                     </div>
@@ -421,7 +421,7 @@
                 <p class="text-xs sm:text-sm text-skyline-500 max-w-md mx-auto">
                     Tidak ada tamu yang cocok dengan kata kunci atau filter yang dipilih. Periksa kembali ID_QR, Nama, atau Nomor Telepon.
                 </p>
-                <button onclick="resetAllFilters()" class="mt-2 px-4 py-2 rounded-xl bg-azure-600 hover:bg-azure-700 text-white font-bold text-xs transition shadow-xs">
+                <button type="button" onclick="resetAllFilters()" class="mt-2 px-4 py-2 rounded-xl bg-azure-600 hover:bg-azure-700 text-white font-bold text-xs transition shadow-xs">
                     Reset Pencarian &amp; Filter
                 </button>
             </div>
@@ -443,7 +443,7 @@
         const SHEET_CHECKIN = 'Guest_Checkin';
         const SHEET_SOUVENIR = 'Souvenir_Redemption';
 
-        const LOCAL_STORAGE_KEY = 'louis_birthday_guests_jsonp_v1';
+        const LOCAL_STORAGE_KEY = 'louis_birthday_guests_jsonp_v2';
         const AUTO_SYNC_INTERVAL_MS = 15000; // Auto-sync setiap 15 detik
         const JSONP_TIMEOUT_MS = 8000;       // Timeout 8 detik per permintaan JSONP
 
@@ -473,6 +473,7 @@
         // Data sampel cadangan jika offline atau JSONP timeout
         const FALLBACK_GUESTS = [
             {
+                sheet_row: 2,
                 id_qr: "GI-ABE-8637", no_undangan: "001", nama: "Abe", telepon: "628123456789",
                 kategori: "Keluarga Inti", no_meja: "VIP 1", qty_dewasa: 2, qty_anak: 0, qty_suster: 0,
                 qty_souvenir: 1, qty_souvenir_sekolah: 0, waktu_checkin: "2026-11-26 18:15:00",
@@ -480,6 +481,7 @@
                 sudah_souvenir: "", petugas_souvenir: "", qr_url: "", link_kartu_png: ""
             },
             {
+                sheet_row: 3,
                 id_qr: "TS-AID-4412", no_undangan: "002", nama: "Aiden gavriel amadeus lengkong", telepon: "628119876543",
                 kategori: "Teman Sekolah", no_meja: "KIDS 2", qty_dewasa: 2, qty_anak: 1, qty_suster: 0,
                 qty_souvenir: 1, qty_souvenir_sekolah: 1, waktu_checkin: "2026-11-26 18:22:10",
@@ -487,6 +489,7 @@
                 sudah_souvenir: "", petugas_souvenir: "", qr_url: "", link_kartu_png: ""
             },
             {
+                sheet_row: 4,
                 id_qr: "KI-PBM-5521", no_undangan: "003", nama: "Papi bobby & Mama lalan", telepon: "628135566778",
                 kategori: "Keluarga Inti", no_meja: "VIP 1", qty_dewasa: 2, qty_anak: 1, qty_suster: 0,
                 qty_souvenir: 2, qty_souvenir_sekolah: 0, waktu_checkin: "2026-11-26 18:28:45",
@@ -494,6 +497,7 @@
                 sudah_souvenir: "", petugas_souvenir: "", qr_url: "", link_kartu_png: ""
             },
             {
+                sheet_row: 9,
                 id_qr: "TP-HEP-7741", no_undangan: "008", nama: "Bu Hepi", telepon: "628151122334",
                 kategori: "Teman Parents", no_meja: "MEJA 3", qty_dewasa: 2, qty_anak: 0, qty_suster: 0,
                 qty_souvenir: 1, qty_souvenir_sekolah: 0, waktu_checkin: "2026-11-26 18:35:00",
@@ -501,6 +505,7 @@
                 sudah_souvenir: "", petugas_souvenir: "", qr_url: "", link_kartu_png: ""
             },
             {
+                sheet_row: 16,
                 id_qr: "TP-NIN-3310", no_undangan: "015", nama: "Bu nina", telepon: "628188899900",
                 kategori: "Teman Parents", no_meja: "MEJA 5", qty_dewasa: 1, qty_anak: 0, qty_suster: 0,
                 qty_souvenir: 1, qty_souvenir_sekolah: 0, waktu_checkin: "2026-11-26 18:40:12",
@@ -575,18 +580,33 @@
         }
 
         // =========================================================================
-        // MESIN JSONP UNTUK GOOGLE VISUALIZATION QUERY API
+        // MESIN JSONP TERISOLASI PER-SHEET & CSV FALLBACK
         // =========================================================================
-        function loadSheetViaJsonp(sheetName, timeoutMs = JSONP_TIMEOUT_MS) {
+        function ensureGoogleVisualizationNamespace() {
+            window.google = window.google || {};
+            window.google.visualization = window.google.visualization || {};
+            window.google.visualization.Query = window.google.visualization.Query || {};
+        }
+
+        function buildGvizJsonpUrl(sheetName) {
+            return `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        }
+
+        function buildCsvExportUrl(sheetName) {
+            return `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        }
+
+        // Memuat satu sheet secara terisolasi menggunakan callback standar google.visualization.Query.setResponse
+        // dengan timeout 8 detik dan pembersihan skrip/callback yang aman.
+        function loadSheetViaJsonpIsolated(sheetName, timeoutMs = JSONP_TIMEOUT_MS) {
             return new Promise((resolve, reject) => {
-                const scriptId = `jsonp_${sheetName}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+                ensureGoogleVisualizationNamespace();
+
+                const scriptId = `jsonp_${sheetName.replace(/[^a-zA-Z0-9_]/g, '_')}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
                 let settled = false;
 
-                window.google = window.google || {};
-                window.google.visualization = window.google.visualization || {};
-                window.google.visualization.Query = window.google.visualization.Query || {};
-
-                const previousCallback = window.google.visualization.Query.setResponse;
+                // Simpan handler sebelumnya agar panggilan tumpang tindih tidak saling menimpa secara destruktif
+                const previousHandler = window.google.visualization.Query.setResponse;
 
                 const cleanup = () => {
                     clearTimeout(timer);
@@ -594,31 +614,36 @@
                     if (scriptEl && scriptEl.parentNode) {
                         scriptEl.parentNode.removeChild(scriptEl);
                     }
-                    if (typeof previousCallback === 'function') {
-                        window.google.visualization.Query.setResponse = previousCallback;
+                    if (window.google.visualization.Query.setResponse === currentHandler) {
+                        if (typeof previousHandler === 'function' && previousHandler !== currentHandler) {
+                            window.google.visualization.Query.setResponse = previousHandler;
+                        }
                     }
                 };
 
-                const timer = setTimeout(() => {
-                    if (!settled) {
-                        settled = true;
-                        cleanup();
-                        reject(new Error(`Timeout (${timeoutMs / 1000}s) saat memuat tab "${sheetName}".`));
-                    }
-                }, timeoutMs);
-
-                window.google.visualization.Query.setResponse = function(response) {
-                    if (settled) return;
-                    settled = true;
-                    cleanup();
-
-                    if (!response) {
-                        reject(new Error(`Respons kosong dari tab "${sheetName}".`));
+                const currentHandler = function(response) {
+                    if (settled) {
+                        if (typeof previousHandler === 'function' && previousHandler !== currentHandler) {
+                            return previousHandler.call(this, response);
+                        }
                         return;
                     }
 
+                    // Validasi apakah respons merupakan objek tabel gviz yang valid
+                    if (!response || typeof response !== 'object' || (!response.table && response.status !== 'error')) {
+                        if (typeof previousHandler === 'function' && previousHandler !== currentHandler) {
+                            return previousHandler.call(this, response);
+                        }
+                        return;
+                    }
+
+                    settled = true;
+                    cleanup();
+
                     if (response.status === 'error') {
-                        const errDetail = response.errors?.[0]?.detailed_message || response.errors?.[0]?.message || `Gagal membaca tab "${sheetName}".`;
+                        const errDetail = response.errors?.[0]?.detailed_message
+                            || response.errors?.[0]?.message
+                            || `Gagal membaca tab "${sheetName}".`;
                         reject(new Error(errDetail));
                         return;
                     }
@@ -626,10 +651,20 @@
                     resolve(response.table || { cols: [], rows: [] });
                 };
 
+                const timer = setTimeout(() => {
+                    if (!settled) {
+                        settled = true;
+                        cleanup();
+                        reject(new Error(`Timeout (${Math.round(timeoutMs / 1000)}s) saat memuat tab "${sheetName}".`));
+                    }
+                }, timeoutMs);
+
+                window.google.visualization.Query.setResponse = currentHandler;
+
                 const script = document.createElement('script');
                 script.id = scriptId;
                 script.async = true;
-                script.src = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(sheetName)}&_=${Date.now()}`;
+                script.src = buildGvizJsonpUrl(sheetName);
 
                 script.onerror = () => {
                     if (!settled) {
@@ -643,6 +678,97 @@
             });
         }
 
+        // Parser CSV ringan untuk fallback sheet sekunder jika JSONP gagal
+        function parseCsvRows(csvText) {
+            const rows = [];
+            let currentRow = [];
+            let currentVal = '';
+            let inQuotes = false;
+
+            const text = String(csvText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const nextCh = text[i + 1];
+
+                if (inQuotes) {
+                    if (ch === '"' && nextCh === '"') {
+                        currentVal += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        currentVal += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        currentRow.push(currentVal.trim());
+                        currentVal = '';
+                    } else if (ch === '\n') {
+                        currentRow.push(currentVal.trim());
+                        if (currentRow.some(cell => cell !== '')) {
+                            rows.push(currentRow);
+                        }
+                        currentRow = [];
+                        currentVal = '';
+                    } else {
+                        currentVal += ch;
+                    }
+                }
+            }
+
+            if (currentVal.length > 0 || currentRow.length > 0) {
+                currentRow.push(currentVal.trim());
+                if (currentRow.some(cell => cell !== '')) {
+                    rows.push(currentRow);
+                }
+            }
+
+            return rows;
+        }
+
+        // Mengonversi hasil CSV menjadi struktur tabel gviz agar parser existing dapat memprosesnya
+        function csvToGvizTable(csvText) {
+            const parsed = parseCsvRows(csvText);
+            if (!parsed || parsed.length === 0) {
+                return { cols: [], rows: [] };
+            }
+            const headers = parsed[0].map(h => ({ label: h }));
+            const dataRows = parsed.slice(1).map(cells => ({
+                c: cells.map(v => ({ v }))
+            }));
+            return { cols: headers, rows: dataRows };
+        }
+
+        // Fallback khusus untuk sheet sekunder (Guest_Checkin / Souvenir_Redemption) lewat CSV
+        async function loadSecondarySheetWithFallback(sheetName) {
+            try {
+                return await loadSheetViaJsonpIsolated(sheetName, JSONP_TIMEOUT_MS);
+            } catch (jsonpErr) {
+                console.warn(`JSONP sekunder "${sheetName}" gagal, mencoba fallback CSV:`, jsonpErr.message);
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), JSONP_TIMEOUT_MS);
+                try {
+                    const res = await fetch(buildCsvExportUrl(sheetName), { signal: controller.signal });
+                    clearTimeout(timer);
+                    if (!res.ok) {
+                        throw new Error(`HTTP ${res.status} saat mengambil CSV "${sheetName}"`);
+                    }
+                    const csvText = await res.text();
+                    if (/<!doctype html|<html/i.test(csvText)) {
+                        throw new Error(`Respons CSV "${sheetName}" berupa HTML (cek izin publik/Publish to web)`);
+                    }
+                    return csvToGvizTable(csvText);
+                } catch (csvErr) {
+                    clearTimeout(timer);
+                    throw csvErr;
+                }
+            }
+        }
+
+        // Memuat Guest_Database terlebih dahulu, lalu sheet sekunder secara aman/berurutan
         async function syncAllSheets(isManualRefresh = false) {
             if (isSyncInProgress && !isManualRefresh) return;
             isSyncInProgress = true;
@@ -655,23 +781,34 @@
             }
 
             try {
-                const dbTable = await loadSheetViaJsonp(SHEET_DATABASE, JSONP_TIMEOUT_MS);
+                // 1. Muat Guest_Database terlebih dahulu secara terisolasi
+                const dbTable = await loadSheetViaJsonpIsolated(SHEET_DATABASE, JSONP_TIMEOUT_MS);
                 const baseGuests = parseGuestDatabaseTable(dbTable);
 
                 if (baseGuests.length === 0) {
                     throw new Error('Tidak ada baris data tamu yang ditemukan pada tab Guest_Database.');
                 }
 
-                const [checkinResult, souvenirResult] = await Promise.allSettled([
-                    loadSheetViaJsonp(SHEET_CHECKIN, JSONP_TIMEOUT_MS),
-                    loadSheetViaJsonp(SHEET_SOUVENIR, JSONP_TIMEOUT_MS)
-                ]);
+                // 2. Muat sheet sekunder secara berurutan dengan fallback CSV agar Guest_Database tetap aman
+                let checkinTable = null;
+                let souvenirTable = null;
+                const secondaryWarnings = [];
 
-                rebuildAuxiliaryMaps(
-                    checkinResult.status === 'fulfilled' ? checkinResult.value : null,
-                    souvenirResult.status === 'fulfilled' ? souvenirResult.value : null
-                );
+                try {
+                    checkinTable = await loadSecondarySheetWithFallback(SHEET_CHECKIN);
+                } catch (errCheckin) {
+                    console.warn('Secondary sheet Guest_Checkin fallback warning:', errCheckin);
+                    secondaryWarnings.push(SHEET_CHECKIN);
+                }
 
+                try {
+                    souvenirTable = await loadSecondarySheetWithFallback(SHEET_SOUVENIR);
+                } catch (errSouvenir) {
+                    console.warn('Secondary sheet Souvenir_Redemption fallback warning:', errSouvenir);
+                    secondaryWarnings.push(SHEET_SOUVENIR);
+                }
+
+                rebuildAuxiliaryMaps(checkinTable, souvenirTable);
                 allGuests = mergeAuxiliaryDataIntoGuests(baseGuests);
 
                 try {
@@ -680,17 +817,31 @@
                     // Abaikan error penyimpanan lokal penuh
                 }
 
-                document.getElementById('access-alert').classList.add('hidden');
                 const nowTime = new Date().toLocaleTimeString('id-ID', {
                     hour: '2-digit',
                     minute: '2-digit',
                     second: '2-digit'
                 });
-                updateConnectionStatus(
-                    'online',
-                    `Terhubung / Live (${allGuests.length}) • ${nowTime}`,
-                    `Live • ${nowTime}`
-                );
+
+                if (secondaryWarnings.length > 0) {
+                    document.getElementById('access-alert').classList.remove('hidden');
+                    showAccessAlert(
+                        'Data Utama Terhubung (Sebagian Sheet Sekunder Cadangan)',
+                        `Tab ${SHEET_DATABASE} berhasil dimuat (${allGuests.length} tamu), namun tab ${secondaryWarnings.join(' & ')} sedang menggunakan data yang ada di ${SHEET_DATABASE}.`
+                    );
+                    updateConnectionStatus(
+                        'online',
+                        `Live (${allGuests.length}) • ${nowTime}`,
+                        `Live • ${nowTime}`
+                    );
+                } else {
+                    document.getElementById('access-alert').classList.add('hidden');
+                    updateConnectionStatus(
+                        'online',
+                        `Terhubung / Live (${allGuests.length}) • ${nowTime}`,
+                        `Live • ${nowTime}`
+                    );
+                }
 
                 if (isManualRefresh) {
                     showToast(`Data diperbarui: ${allGuests.length} tamu dimuat`);
@@ -733,7 +884,7 @@
         }
 
         // =========================================================================
-        // PARSING DATA GVIZ & EKSTRAKSI URL / HYPERLINK
+        // PARSING DATA GVIZ & EKSTRAKSI URL / HYPERLINK (KOLOM T / INDEX 19)
         // =========================================================================
         function getCellText(row, idx) {
             if (!row || !row.c || !row.c[idx]) return '';
@@ -747,13 +898,12 @@
             return '';
         }
 
-        // Mengekstrak URL kartu undangan langsung dari sel Google Sheets (termasuk cell.p, cell.v, cell.f)
+        // Mengekstrak URL kartu undangan dari sel Google Sheets (termasuk cell.p, cell.v, cell.f)
         function extractUrlFromCell(row, idx) {
             if (!row || !row.c || !row.c[idx]) return '';
             const cell = row.c[idx];
             const candidates = [];
 
-            // Periksa properti tambahan pada sel gviz jika tersedia (mis. link/href/url)
             if (cell.p && typeof cell.p === 'object') {
                 ['href', 'url', 'link', 'target'].forEach((propKey) => {
                     if (cell.p[propKey] !== undefined && cell.p[propKey] !== null) {
@@ -781,7 +931,7 @@
                     return normalizeInvitationUrl(urlMatch[1].trim());
                 }
 
-                // Jika berupa Google Drive file ID polos (20+ karakter alfanumerik/dash/underscore)
+                // Jika berupa Google Drive file ID polos
                 if (/^[a-zA-Z0-9_-]{20,}$/.test(str)) {
                     return `https://drive.google.com/file/d/${str}/view?usp=sharing`;
                 }
@@ -789,7 +939,7 @@
             return '';
         }
 
-        // Menormalkan URL link kartu PNG dari kolom T (termasuk tautan Google Drive)
+        // Menormalkan URL link kartu PNG (termasuk tautan Google Drive)
         function normalizeInvitationUrl(rawUrl) {
             const clean = String(rawUrl || '').trim();
             if (!clean) return '';
@@ -804,10 +954,13 @@
             return clean;
         }
 
-        // Mengambil link kartu PNG langsung dari kolom T (index 19, seperti T2 pada baris data pertama)
+        // Mengambil link kartu PNG langsung dari kolom T (index 19, T2 onward), dengan fallback ke QR_URL
         function getGuestKartuPngUrl(guest) {
             if (!guest) return '';
-            return normalizeInvitationUrl(guest.link_kartu_png);
+            const colTUrl = normalizeInvitationUrl(guest.link_kartu_png);
+            if (colTUrl) return colTUrl;
+            const qrFallbackUrl = normalizeInvitationUrl(guest.qr_url);
+            return qrFallbackUrl || '';
         }
 
         function parseIntSafe(val) {
@@ -829,7 +982,7 @@
                     return;
                 }
 
-                // Nomor baris asli pada spreadsheet (baris data pertama = baris 2 -> T2)
+                // Baris data pertama pada spreadsheet adalah baris 2 (sehingga kolom T dimulai dari T2)
                 const sheetRowNumber = rowIdx + 2;
 
                 guests.push({
@@ -1086,68 +1239,47 @@
                 const checkedIn = isGuestCheckedIn(guest);
                 const souvenirDone = isSouvenirRedeemed(guest);
                 const totalPax = guest.qty_dewasa + guest.qty_anak + guest.qty_suster;
-                const invitationUrl = getGuestKartuPngUrl(guest);
 
                 return `
-            // Tombol Cek QR Invitation membaca langsung dari kolom T (seperti T2 pada baris 2)
-            const btnCekQr = document.getElementById('btn-cek-qr-invitation');
-            const noQrBadge = document.getElementById('no-qr-invitation-badge');
-            const linkBox = document.getElementById('kartu-png-link-box');
-            const linkValueEl = document.getElementById('kartu-png-link-value');
-            const invitationUrl = getGuestKartuPngUrl(guest);
-            const colRef = guest.sheet_row ? `T${guest.sheet_row}` : 'T';
+                <div onclick="selectGuestByIndex(${index})" role="button" tabindex="0"
+                    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectGuestByIndex(${index});}"
+                    class="bg-white hover:bg-azure-50/70 active:scale-[0.99] p-4 rounded-2xl border border-ice-300 hover:border-azure-600 shadow-xs transition cursor-pointer flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                <span class="px-2 py-0.5 rounded-md bg-azure-50 border border-ice-300 text-azure-700 font-mono text-[11px] font-bold">
+                                    ${escapeHtml(guest.id_qr || 'NO-ID')}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-md bg-ice-50 border border-ice-200 text-skyline-700 text-[11px] font-semibold">
+                                    ${escapeHtml(guest.kategori)}
+                                </span>
+                            </div>
+                            <h4 class="font-display font-bold text-base text-skyline-900 truncate">
+                                ${escapeHtml(guest.nama)}
+                            </h4>
+                            <p class="text-xs text-skyline-500 mt-0.5 flex items-center gap-1.5 truncate">
+                                <i class="fa-solid fa-phone text-[10px] text-azure-600"></i>
+                                <span>${escapeHtml(guest.telepon || '-')}</span>
+                            </p>
+                        </div>
 
-            linkBox.classList.add('hidden');
-            linkValueEl.textContent = '';
-            linkValueEl.href = '#';
+                        <div class="text-right shrink-0">
+                            <span class="block text-[10px] uppercase font-bold text-skyline-500">Meja</span>
+                            <span class="inline-block px-2.5 py-1 rounded-xl bg-azure-600 text-white font-display font-extrabold text-xs">
+                                ${escapeHtml(guest.no_meja)}
+                            </span>
+                        </div>
+                    </div>
 
-            if (invitationUrl) {
-                btnCekQr.href = invitationUrl;
-                btnCekQr.setAttribute('data-kartu-png-url', invitationUrl);
-                btnCekQr.setAttribute('data-col-ref', colRef);
-                btnCekQr.classList.remove('hidden');
-                noQrBadge.classList.add('hidden');
-            } else {
-                btnCekQr.href = '#';
-                btnCekQr.removeAttribute('data-kartu-png-url');
-                btnCekQr.removeAttribute('data-col-ref');
-                btnCekQr.classList.add('hidden');
-                noQrBadge.classList.remove('hidden');
-            }
+                    <div class="pt-2.5 border-t border-ice-200 flex items-center justify-between text-xs">
+                        <div class="flex items-center gap-2 text-skyline-700 font-medium">
+                            <span title="Dewasa / Anak / Suster">
+                                <i class="fa-solid fa-users text-azure-600 mr-1"></i>
+                                <strong>${totalPax}</strong> tamu (${guest.qty_dewasa}D, ${guest.qty_anak}A, ${guest.qty_suster}S)
+                            </span>
+                        </div>
 
-            if (shouldScroll) {
-                section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-        }
-
-        // Mengisi link lihat kartu PNG dari kolom T (mis. T2) saat tombol "Cek QR Invitation" ditekan
-        function handleCekQrInvitationClick(event) {
-            const btnCekQr = document.getElementById('btn-cek-qr-invitation');
-            const targetUrl = getGuestKartuPngUrl(selectedGuest) || btnCekQr.getAttribute('data-kartu-png-url') || '';
-            const colRef = (selectedGuest && selectedGuest.sheet_row)
-                ? `T${selectedGuest.sheet_row}`
-                : (btnCekQr.getAttribute('data-col-ref') || 'T');
-
-            if (!targetUrl) {
-                if (event) event.preventDefault();
-                showToast(`Link Kartu PNG (${colRef}) belum tersedia untuk tamu ini`, 'warning');
-                return;
-            }
-
-            btnCekQr.href = targetUrl;
-
-            const linkBox = document.getElementById('kartu-png-link-box');
-            const linkValueEl = document.getElementById('kartu-png-link-value');
-            const labelEl = linkBox ? linkBox.querySelector('span') : null;
-            if (labelEl) {
-                labelEl.textContent = `Link Lihat Kartu PNG (${colRef})`;
-            }
-            linkValueEl.href = targetUrl;
-            linkValueEl.textContent = targetUrl;
-            linkBox.classList.remove('hidden');
-
-            showToast(`Link Kartu PNG (${colRef}) diisi & dibuka di tab baru`);
-        }
+                        <div class="flex items-center gap-1.5">
                             ${checkedIn
                                 ? `<span class="px-2 py-0.5 rounded-full bg-azure-600 text-white font-bold text-[11px]"><i class="fa-solid fa-check mr-1"></i>Hadir</span>`
                                 : `<span class="px-2 py-0.5 rounded-full bg-ice-50 text-skyline-500 border border-ice-200 font-semibold text-[11px]">Belum Hadir</span>`
@@ -1171,7 +1303,7 @@
         }
 
         // =========================================================================
-        // KARTU DETAIL TAMU & TOMBOL CEK QR INVITATION
+        // KARTU DETAIL TAMU & TOMBOL CEK QR INVITATION (KOLOM T / T2 ONWARD)
         // =========================================================================
         function showGuestDetail(guest, shouldScroll = true) {
             selectedGuest = guest;
@@ -1258,12 +1390,13 @@
                 petugasSouvenirEl.classList.add('hidden');
             }
 
-            // Tombol Cek QR Invitation: prioritas Link Kartu PNG (Kolom T), fallback ke QR_URL (Kolom R)
+            // Tombol Cek QR Invitation membaca dari kolom T (T2 onward, index 19) dengan fallback QR_URL
             const btnCekQr = document.getElementById('btn-cek-qr-invitation');
             const noQrBadge = document.getElementById('no-qr-invitation-badge');
             const linkBox = document.getElementById('kartu-png-link-box');
             const linkValueEl = document.getElementById('kartu-png-link-value');
             const invitationUrl = getGuestKartuPngUrl(guest);
+            const colRef = guest.sheet_row ? `T${guest.sheet_row}` : 'T';
 
             linkBox.classList.add('hidden');
             linkValueEl.textContent = '';
@@ -1272,11 +1405,13 @@
             if (invitationUrl) {
                 btnCekQr.href = invitationUrl;
                 btnCekQr.setAttribute('data-kartu-png-url', invitationUrl);
+                btnCekQr.setAttribute('data-col-ref', colRef);
                 btnCekQr.classList.remove('hidden');
                 noQrBadge.classList.add('hidden');
             } else {
                 btnCekQr.href = '#';
                 btnCekQr.removeAttribute('data-kartu-png-url');
+                btnCekQr.removeAttribute('data-col-ref');
                 btnCekQr.classList.add('hidden');
                 noQrBadge.classList.remove('hidden');
             }
@@ -1286,14 +1421,17 @@
             }
         }
 
-        // Mengisi link lihat kartu PNG saat tombol "Cek QR Invitation" ditekan dan membuka kartu di tab baru
+        // Mengisi link lihat kartu PNG dari kolom T (mis. T2) saat tombol "Cek QR Invitation" ditekan
         function handleCekQrInvitationClick(event) {
             const btnCekQr = document.getElementById('btn-cek-qr-invitation');
             const targetUrl = getGuestKartuPngUrl(selectedGuest) || btnCekQr.getAttribute('data-kartu-png-url') || '';
+            const colRef = (selectedGuest && selectedGuest.sheet_row)
+                ? `T${selectedGuest.sheet_row}`
+                : (btnCekQr.getAttribute('data-col-ref') || 'T');
 
             if (!targetUrl) {
                 if (event) event.preventDefault();
-                showToast('Link Kartu PNG belum tersedia untuk tamu ini', 'warning');
+                showToast(`Link Kartu PNG (${colRef}) belum tersedia untuk tamu ini`, 'warning');
                 return;
             }
 
@@ -1301,11 +1439,15 @@
 
             const linkBox = document.getElementById('kartu-png-link-box');
             const linkValueEl = document.getElementById('kartu-png-link-value');
+            const labelEl = linkBox ? linkBox.querySelector('span') : null;
+            if (labelEl) {
+                labelEl.textContent = `Link Lihat Kartu PNG (${colRef})`;
+            }
             linkValueEl.href = targetUrl;
             linkValueEl.textContent = targetUrl;
             linkBox.classList.remove('hidden');
 
-            showToast('Link Lihat Kartu PNG diisi & dibuka di tab baru');
+            showToast(`Link Kartu PNG (${colRef}) diisi & dibuka di tab baru`);
         }
 
         function copyKartuPngLink() {
