@@ -353,8 +353,8 @@
 
                     <!-- Footer Aksi Kartu Detail: Tombol Cek QR Invitation, Salin & Kembali -->
                     <div class="pt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-ice-200">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <a id="btn-cek-qr-invitation" href="#" target="_blank" rel="noopener noreferrer"
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <a id="btn-cek-qr-invitation" href="#" target="_blank" rel="noopener noreferrer" onclick="handleCekQrInvitationClick(event)"
                                 class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-azure-600 to-azure-500 hover:from-azure-700 hover:to-azure-600 active:scale-[0.98] text-white text-xs sm:text-sm font-display font-bold shadow-sm transition">
                                 <i class="fa-solid fa-image"></i>
                                 <span>Cek QR Invitation</span>
@@ -366,6 +366,19 @@
                             <button onclick="copyGuestSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-azure-50 hover:bg-azure-100 text-azure-700 border border-ice-300 text-xs font-semibold transition">
                                 <i class="fa-regular fa-copy"></i> <span id="copy-label">Salin Info</span>
                             </button>
+
+                            <!-- Baris link Lihat Kartu PNG yang terisi otomatis saat tombol ditekan -->
+                            <div id="kartu-png-link-box" class="hidden w-full mt-1 p-2.5 rounded-xl bg-ice-50 border border-ice-300 flex items-center justify-between gap-2 text-xs">
+                                <div class="min-w-0 flex-1">
+                                    <span class="block text-[10px] font-bold uppercase tracking-wider text-azure-700">Link Lihat Kartu PNG</span>
+                                    <a id="kartu-png-link-value" href="#" target="_blank" rel="noopener noreferrer"
+                                       class="font-mono text-skyline-900 hover:text-azure-600 underline break-all"></a>
+                                </div>
+                                <button type="button" onclick="copyKartuPngLink()" title="Salin Link Kartu PNG"
+                                    class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-azure-100 text-azure-700 border border-ice-300 font-semibold shrink-0 transition">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </div>
                         </div>
 
                         <button onclick="closeDetailCard()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ice-50 hover:bg-azure-100 text-skyline-700 hover:text-skyline-900 border border-ice-300 text-xs font-semibold transition ml-auto">
@@ -743,17 +756,47 @@
                 const str = String(raw).trim();
                 if (!str) continue;
 
+                // Ekstrak URL dari formula =HYPERLINK("url", "label") atau HYPERLINK('url'; 'label')
                 const hyperlinkMatch = str.match(/HYPERLINK\s*\(\s*["']([^"']+)["']/i);
                 if (hyperlinkMatch && hyperlinkMatch[1]) {
-                    return hyperlinkMatch[1].trim();
+                    return normalizeInvitationUrl(hyperlinkMatch[1].trim());
                 }
 
+                // Ekstrak URL langsung http/https
                 const urlMatch = str.match(/(https?:\/\/[^\s"'<>]+)/i);
                 if (urlMatch && urlMatch[1]) {
-                    return urlMatch[1].trim();
+                    return normalizeInvitationUrl(urlMatch[1].trim());
+                }
+
+                // Jika berupa Google Drive file ID polos (20+ karakter alfanumerik/dash/underscore)
+                if (/^[a-zA-Z0-9_-]{20,}$/.test(str)) {
+                    return `https://drive.google.com/file/d/${str}/view?usp=sharing`;
                 }
             }
             return '';
+        }
+
+        // Menormalkan URL link kartu PNG (termasuk konversi uc?export=download / view agar mudah dibuka)
+        function normalizeInvitationUrl(rawUrl) {
+            const clean = String(rawUrl || '').trim();
+            if (!clean) return '';
+            const driveFileMatch = clean.match(/https?:\/\/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+            if (driveFileMatch && driveFileMatch[1]) {
+                return `https://drive.google.com/file/d/${driveFileMatch[1]}/view?usp=sharing`;
+            }
+            const driveOpenMatch = clean.match(/https?:\/\/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i);
+            if (driveOpenMatch && driveOpenMatch[1]) {
+                return `https://drive.google.com/file/d/${driveOpenMatch[1]}/view?usp=sharing`;
+            }
+            return clean;
+        }
+
+        // Mendapatkan target link kartu PNG prioritas kolom "Link Kartu PNG" (Kolom T), fallback ke QR_URL (Kolom R)
+        function getGuestKartuPngUrl(guest) {
+            if (!guest) return '';
+            const pngUrl = normalizeInvitationUrl(guest.link_kartu_png);
+            if (pngUrl) return pngUrl;
+            return normalizeInvitationUrl(guest.qr_url);
         }
 
         function parseIntSafe(val) {
@@ -1185,19 +1228,68 @@
             // Tombol Cek QR Invitation: prioritas Link Kartu PNG (Kolom T), fallback ke QR_URL (Kolom R)
             const btnCekQr = document.getElementById('btn-cek-qr-invitation');
             const noQrBadge = document.getElementById('no-qr-invitation-badge');
-            const invitationUrl = guest.link_kartu_png || guest.qr_url;
+            const linkBox = document.getElementById('kartu-png-link-box');
+            const linkValueEl = document.getElementById('kartu-png-link-value');
+            const invitationUrl = getGuestKartuPngUrl(guest);
+
+            linkBox.classList.add('hidden');
+            linkValueEl.textContent = '';
+            linkValueEl.href = '#';
 
             if (invitationUrl) {
                 btnCekQr.href = invitationUrl;
+                btnCekQr.setAttribute('data-kartu-png-url', invitationUrl);
                 btnCekQr.classList.remove('hidden');
                 noQrBadge.classList.add('hidden');
             } else {
+                btnCekQr.href = '#';
+                btnCekQr.removeAttribute('data-kartu-png-url');
                 btnCekQr.classList.add('hidden');
                 noQrBadge.classList.remove('hidden');
             }
 
             if (shouldScroll) {
                 section.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // Mengisi link lihat kartu PNG saat tombol "Cek QR Invitation" ditekan dan membuka kartu di tab baru
+        function handleCekQrInvitationClick(event) {
+            const btnCekQr = document.getElementById('btn-cek-qr-invitation');
+            const targetUrl = getGuestKartuPngUrl(selectedGuest) || btnCekQr.getAttribute('data-kartu-png-url') || '';
+
+            if (!targetUrl) {
+                if (event) event.preventDefault();
+                showToast('Link Kartu PNG belum tersedia untuk tamu ini', 'warning');
+                return;
+            }
+
+            btnCekQr.href = targetUrl;
+
+            const linkBox = document.getElementById('kartu-png-link-box');
+            const linkValueEl = document.getElementById('kartu-png-link-value');
+            linkValueEl.href = targetUrl;
+            linkValueEl.textContent = targetUrl;
+            linkBox.classList.remove('hidden');
+
+            showToast('Link Lihat Kartu PNG diisi & dibuka di tab baru');
+        }
+
+        function copyKartuPngLink() {
+            const linkValueEl = document.getElementById('kartu-png-link-value');
+            const urlToCopy = linkValueEl ? (linkValueEl.textContent || linkValueEl.href || '') : '';
+            if (!urlToCopy || urlToCopy === '#') {
+                showToast('Tidak ada link kartu PNG untuk disalin', 'warning');
+                return;
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(urlToCopy).then(() => {
+                    showToast('Link Kartu PNG disalin!');
+                }).catch(() => {
+                    fallbackCopyText(urlToCopy);
+                });
+            } else {
+                fallbackCopyText(urlToCopy);
             }
         }
 
