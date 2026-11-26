@@ -12,11 +12,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- HTML5-QRCode Library untuk Scanner Kamera -->
+    <!-- HTML5-QRCode Library untuk pemindaian QR Code melalui kamera -->
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
     <script>
-        // Konfigurasi tema warna hangat (Warm Ivory, Soft Blush, Warm Espresso & Dusty Rose-Gold)
+        // Konfigurasi palet tema terang dengan warna utama #16365d dan tipografi Inter / Plus Jakarta Sans
         tailwind.config = {
             theme: {
                 extend: {
@@ -25,32 +25,25 @@
                         display: ['Plus Jakarta Sans', 'sans-serif'],
                     },
                     colors: {
-                        ivory: {
-                            50: '#FDFBFA',
-                            100: '#FAF7F5',
-                            200: '#F5EFEA',
-                            300: '#EDE3DC',
+                        ice: {
+                            50: '#f5f8fc',
+                            100: '#eef3f9',
+                            200: '#dce6f2',
+                            300: '#c5d4e6',
                         },
-                        blush: {
-                            50: '#FDF6F4',
-                            100: '#F9ECE8',
-                            200: '#F2DDD7',
-                            300: '#EBDAD6',
-                            400: '#DDBEB6',
+                        skyline: {
+                            900: '#0f233c',
+                            700: '#334863',
+                            500: '#4a607a',
+                            300: '#9cb3ce',
+                            200: '#c5d4e6',
                         },
-                        rosewood: {
-                            300: '#D8A398',
-                            400: '#C98A7E',
-                            500: '#B87368',
-                            600: '#9E5D53',
-                            700: '#824940',
-                        },
-                        espresso: {
-                            900: '#2C2421',
-                            800: '#3D322E',
-                            700: '#52443F',
-                            600: '#6E5F5A',
-                            500: '#8C7B75',
+                        azure: {
+                            700: '#102846',
+                            600: '#16365d',
+                            500: '#1f4a7e',
+                            100: '#dce6f2',
+                            50: '#eef3f9',
                         }
                     }
                 }
@@ -58,7 +51,7 @@
         }
     </script>
     <style>
-        /* Kustomisasi tampilan QR Scanner dengan nuansa warm espresso & blush */
+        /* Kustomisasi bingkai dan video QR Scanner */
         #qr-reader {
             border: none !important;
             border-radius: 1rem;
@@ -69,18 +62,24 @@
             object-fit: cover;
         }
         #qr-reader__scan_region {
-            background: #2C2421;
+            background: #0f233c;
         }
         #qr-reader__dashboard_section_csr span,
         #qr-reader__dashboard_section_swaplink {
             display: none !important;
         }
-        @keyframes pulse-blush-border {
-            0%, 100% { border-color: rgba(201, 138, 126, 0.45); }
-            50% { border-color: rgba(184, 115, 104, 0.95); }
+        @keyframes pulse-azure-border {
+            0%, 100% {
+                border-color: rgba(22, 54, 93, 0.55);
+                box-shadow: 0 0 22px -6px rgba(22, 54, 93, 0.25);
+            }
+            50% {
+                border-color: rgba(31, 74, 126, 0.95);
+                box-shadow: 0 0 28px -4px rgba(31, 74, 126, 0.35);
+            }
         }
         .scanner-frame {
-            animation: pulse-blush-border 2.2s infinite;
+            animation: pulse-azure-border 2.2s infinite;
         }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
@@ -91,76 +90,75 @@
         }
     </style>
 </head>
-<body class="bg-ivory-100 text-espresso-900 min-h-screen flex flex-col antialiased selection:bg-blush-200 selection:text-espresso-900">
+<body class="bg-gradient-to-b from-ice-50 via-ice-100 to-ice-50 text-skyline-900 min-h-screen flex flex-col antialiased selection:bg-azure-100 selection:text-azure-700">
 
-    <!-- Header / Top Bar (Warm Ivory & Soft Blush Editorial Bar) -->
-    <header class="bg-ivory-50/95 backdrop-blur-md shadow-sm sticky top-0 z-30 border-b border-blush-300">
+    <!-- Header / Top Bar dengan indikator koneksi Read-Only, toggle Auto-Sync 15s, dan Refresh -->
+    <header class="bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-30 border-b border-ice-300">
         <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blush-100 to-blush-200 border border-blush-300 flex items-center justify-center text-rosewood-600 font-bold shadow-xs shrink-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-azure-600 to-azure-500 border border-azure-700/20 flex items-center justify-center text-white font-bold shadow-sm shrink-0">
                     <i class="fa-solid fa-crown text-base"></i>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="font-display font-bold text-base sm:text-lg tracking-tight leading-tight text-espresso-900 truncate">
+                    <h1 class="font-display font-bold text-base sm:text-lg tracking-tight leading-tight text-skyline-900 truncate">
                         Louis Birthday — Guest Finder
                     </h1>
-                    <p class="text-xs text-rosewood-600 font-medium truncate">Pencarian Tamu &amp; QR Code Scanner (JSONP Live)</p>
+                    <p class="text-xs text-azure-700 font-medium truncate">Pencarian Tamu &amp; QR Code Scanner (JSONP Live)</p>
                 </div>
             </div>
 
-            <!-- Indikator Status, Auto-Sync & Refresh -->
             <div class="flex items-center gap-2 shrink-0">
-                <div id="connection-badge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-ivory-200/90 border border-blush-300 text-espresso-700" title="Mode Baca Saja via JSONP (Tidak mengubah data spreadsheet)">
-                    <span id="status-dot" class="w-2 h-2 rounded-full bg-rosewood-400 animate-pulse"></span>
-                    <span class="text-emerald-700 font-semibold">Read-Only</span>
-                    <span class="text-blush-400">&bull;</span>
-                    <span id="status-text">Menghubungkan...</span>
+                <div id="connection-badge" class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium bg-azure-50 border border-ice-300 text-skyline-900" title="Mode Baca Saja via JSONP (Tidak mengubah data spreadsheet)">
+                    <span id="status-dot" class="w-2 h-2 rounded-full bg-azure-500 animate-pulse"></span>
+                    <span class="text-azure-700 font-semibold">Read-Only</span>
+                    <span class="text-skyline-300">&bull;</span>
+                    <span id="status-text" class="text-skyline-700">Menghubungkan...</span>
                 </div>
 
                 <button onclick="toggleAutoSync()" id="btn-autosync" title="Aktif/Nonaktifkan Auto-Sync Setiap 15 Detik"
-                    class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-blush-50 hover:bg-blush-100 text-rosewood-700 border border-blush-300 transition text-xs font-semibold">
-                    <i id="autosync-icon" class="fa-solid fa-bolt text-rosewood-500"></i>
+                    class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-azure-50 hover:bg-azure-100 text-azure-700 border border-ice-300 transition text-xs font-semibold">
+                    <i id="autosync-icon" class="fa-solid fa-bolt text-azure-600"></i>
                     <span id="autosync-label" class="hidden sm:inline">Live 15s</span>
                 </button>
 
                 <button onclick="syncAllSheets(true)" id="btn-refresh" title="Muat Ulang Data dari Google Sheets"
-                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ivory-50 hover:bg-ivory-200 active:scale-95 text-espresso-900 border border-blush-300 transition text-xs sm:text-sm font-semibold">
-                    <i id="refresh-icon" class="fa-solid fa-rotate text-rosewood-600"></i>
+                    class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-azure-50 active:scale-95 text-skyline-900 border border-ice-300 transition text-xs sm:text-sm font-semibold">
+                    <i id="refresh-icon" class="fa-solid fa-rotate text-azure-600"></i>
                     <span class="hidden sm:inline">Refresh</span>
                 </button>
             </div>
         </div>
 
         <!-- Status Bar Mobile -->
-        <div class="md:hidden bg-ivory-200/90 px-4 py-1.5 border-t border-blush-300/80 flex items-center justify-between text-[11px] text-espresso-700">
+        <div class="md:hidden bg-ice-50 px-4 py-1.5 border-t border-ice-200 flex items-center justify-between text-[11px] text-skyline-700">
             <div class="flex items-center gap-1.5 min-w-0">
-                <span id="status-dot-mobile" class="w-2 h-2 rounded-full bg-rosewood-400 animate-pulse shrink-0"></span>
-                <span class="text-emerald-700 font-semibold shrink-0">Read-Only</span>
-                <span class="text-blush-400">&bull;</span>
+                <span id="status-dot-mobile" class="w-2 h-2 rounded-full bg-azure-500 animate-pulse shrink-0"></span>
+                <span class="text-azure-700 font-semibold shrink-0">Read-Only</span>
+                <span class="text-skyline-300">&bull;</span>
                 <span id="status-text-mobile" class="truncate">Menghubungkan...</span>
             </div>
-            <span id="last-sync-mobile" class="text-espresso-600 shrink-0 ml-2"></span>
+            <span id="last-sync-mobile" class="text-skyline-500 shrink-0 ml-2"></span>
         </div>
     </header>
 
     <!-- Konten Utama -->
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-5 space-y-5">
 
-        <!-- Banner Peringatan / Error Koneksi -->
-        <div id="access-alert" class="hidden bg-blush-50 border-l-4 border-rosewood-500 p-4 rounded-2xl shadow-xs border border-blush-200">
+        <!-- Banner Peringatan / Error Koneksi JSONP -->
+        <div id="access-alert" class="hidden bg-white border-l-4 border-azure-600 p-4 rounded-2xl shadow-sm border border-ice-300">
             <div class="flex items-start gap-3">
-                <i class="fa-solid fa-triangle-exclamation text-rosewood-600 mt-0.5 text-lg shrink-0"></i>
-                <div class="text-xs sm:text-sm text-espresso-900 space-y-1.5 flex-1">
+                <i class="fa-solid fa-circle-info text-azure-600 mt-0.5 text-lg shrink-0"></i>
+                <div class="text-xs sm:text-sm text-skyline-900 space-y-1.5 flex-1">
                     <p id="access-alert-title" class="font-bold">Koneksi Spreadsheet Tertunda</p>
-                    <p id="access-alert-msg" class="text-espresso-700">
+                    <p id="access-alert-msg" class="text-skyline-700">
                         Belum berhasil memuat data live dari Google Sheets. Pastikan spreadsheet diatur ke <strong>"Anyone with the link" (Viewer)</strong> atau <strong>File &gt; Share &gt; Publish to web</strong>. Menampilkan data cadangan sementara.
                     </p>
                     <div class="pt-1 flex flex-wrap gap-2">
-                        <button onclick="syncAllSheets(true)" class="px-3 py-1.5 bg-rosewood-500 text-white rounded-xl font-semibold text-xs hover:bg-rosewood-600 transition">
+                        <button onclick="syncAllSheets(true)" class="px-3 py-1.5 bg-azure-600 text-white rounded-xl font-semibold text-xs hover:bg-azure-700 transition shadow-sm">
                             Coba Lagi Sekarang
                         </button>
                         <a href="https://docs.google.com/spreadsheets/d/1NAXkeZEdDrwDHe0yzmhwS1iTFymjlaxVD5M5F-FRZiE/edit" target="_blank" rel="noopener noreferrer"
-                           class="px-3 py-1.5 bg-ivory-50 border border-blush-300 text-espresso-800 rounded-xl font-semibold text-xs hover:bg-blush-100 transition">
+                           class="px-3 py-1.5 bg-azure-50 border border-ice-300 text-azure-700 rounded-xl font-semibold text-xs hover:bg-azure-100 transition">
                             Buka Spreadsheet <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
                         </a>
                     </div>
@@ -168,92 +166,77 @@
             </div>
         </div>
 
-        <!-- Panel Pencarian, Input Manual ID_QR & Scan QR -->
-        <section class="bg-ivory-50 rounded-3xl shadow-xs border border-blush-300 p-4 sm:p-6 space-y-4">
+        <!-- Panel Pencarian, Scan QR Kamera & Filter -->
+        <section class="bg-white rounded-3xl shadow-sm border border-ice-300 p-4 sm:p-6 space-y-4">
             <div class="flex flex-col sm:flex-row gap-3">
-                <!-- Input Pencarian ID_QR / Nama / No. Telepon -->
+                <!-- Input Pencarian berdasarkan ID_QR, Nama, atau No. Telepon -->
                 <div class="relative flex-1">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-espresso-500">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-skyline-500">
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </div>
                     <input type="text" id="search-input" autocomplete="off"
                         placeholder="Cari ID_QR (mis. GI-ABE-8637), Nama, atau No. Telepon..."
-                        class="w-full pl-11 pr-10 py-3.5 bg-ivory-100 border border-blush-300 rounded-2xl text-sm sm:text-base text-espresso-900 placeholder-espresso-500/80 focus:outline-none focus:ring-2 focus:ring-rosewood-400 focus:border-rosewood-400 focus:bg-white transition">
+                        class="w-full pl-11 pr-10 py-3.5 bg-ice-50 border border-ice-300 rounded-2xl text-sm sm:text-base text-skyline-900 placeholder-skyline-500 focus:outline-none focus:bg-white focus:ring-2 focus:ring-azure-600 focus:border-azure-600 transition">
                     <button id="btn-clear-search" onclick="clearSearch()" aria-label="Hapus pencarian"
-                        class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-espresso-500 hover:text-espresso-900">
+                        class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-skyline-500 hover:text-skyline-900">
                         <i class="fa-solid fa-circle-xmark text-lg"></i>
                     </button>
                 </div>
 
                 <!-- Tombol Scan QR Code Kamera -->
                 <button id="btn-toggle-scanner" onclick="toggleScanner()"
-                    class="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rosewood-500 to-rosewood-600 hover:from-rosewood-600 hover:to-rosewood-700 active:scale-[0.98] text-white font-display font-bold text-sm sm:text-base shadow-sm border border-rosewood-600/20 transition shrink-0">
+                    class="flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-azure-600 to-azure-500 hover:from-azure-700 hover:to-azure-600 active:scale-[0.98] text-white font-display font-bold text-sm sm:text-base shadow-sm transition shrink-0">
                     <i class="fa-solid fa-qrcode text-lg"></i>
                     <span id="scanner-btn-label">Scan QR Code</span>
                 </button>
             </div>
 
-            <!-- Input Manual / Uji Coba ID_QR -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-ivory-200/80 border border-blush-300/80 rounded-2xl p-2.5">
-                <div class="flex items-center gap-2 text-xs font-semibold text-espresso-700 px-1 shrink-0">
-                    <i class="fa-solid fa-barcode text-rosewood-600"></i>
-                    <span>Input / Tes ID_QR:</span>
-                </div>
-                <input type="text" id="manual-qr-input" autocomplete="off"
-                    placeholder="Ketik atau tempel ID_QR lalu tekan Cek / Enter..."
-                    class="flex-1 px-3 py-2 bg-ivory-50 border border-blush-300 rounded-xl text-xs sm:text-sm font-mono text-espresso-900 placeholder-espresso-500/75 focus:outline-none focus:ring-2 focus:ring-rosewood-400">
-                <button onclick="lookupManualIdQr()"
-                    class="px-4 py-2 rounded-xl bg-blush-200 hover:bg-blush-300 active:scale-[0.98] text-espresso-900 border border-blush-300 font-bold text-xs sm:text-sm transition shrink-0">
-                    Cek ID_QR
-                </button>
-            </div>
-
             <!-- Area Kamera QR Scanner -->
             <div id="scanner-container" class="hidden pt-1">
-                <div class="bg-espresso-900 rounded-2xl p-4 text-ivory-50 space-y-3 border-2 scanner-frame">
+                <div class="bg-skyline-900 rounded-2xl p-4 text-white space-y-3 border-2 scanner-frame">
                     <div class="flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 text-sm font-semibold text-blush-200">
+                        <div class="flex items-center gap-2 text-sm font-semibold text-skyline-300">
                             <i class="fa-solid fa-camera"></i>
                             <span>Arahkan Kamera ke QR Code Undangan</span>
                         </div>
                         <div class="flex items-center gap-2">
                             <button id="btn-switch-camera" onclick="switchCamera()"
-                                class="hidden px-3 py-1.5 rounded-xl bg-espresso-800 hover:bg-espresso-700 text-xs font-medium text-ivory-100 border border-espresso-700">
+                                class="hidden px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-medium text-white">
                                 <i class="fa-solid fa-camera-rotate mr-1"></i> Ganti Kamera
                             </button>
                             <button onclick="stopScanner()"
-                                class="px-3 py-1.5 rounded-xl bg-rosewood-600/40 hover:bg-rosewood-600/60 text-blush-100 text-xs font-semibold border border-rosewood-400/40">
+                                class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold">
                                 <i class="fa-solid fa-xmark mr-1"></i> Tutup
                             </button>
                         </div>
                     </div>
 
                     <div id="qr-reader" class="w-full max-w-md mx-auto overflow-hidden rounded-xl"></div>
-                    <p id="scanner-feedback" class="text-center text-xs text-blush-200/80">Meminta izin akses kamera...</p>
+                    <p id="scanner-feedback" class="text-center text-xs text-skyline-300">Meminta izin akses kamera...</p>
                 </div>
             </div>
 
             <!-- Filter Kategori & Status Check-in -->
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-blush-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-ice-200">
                 <div class="flex items-center gap-1.5 overflow-x-auto pb-1 max-w-full no-scrollbar" id="category-filters">
-                    <button onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill active px-3 py-1.5 rounded-xl text-xs font-semibold bg-espresso-900 text-ivory-50 transition shrink-0">
+                    <button onclick="setCategoryFilter('ALL')" data-cat="ALL" class="cat-pill active px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-600 text-white transition shrink-0">
                         Semua
                     </button>
-                    <button onclick="setCategoryFilter('Keluarga Inti')" data-cat="Keluarga Inti" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-ivory-200 text-espresso-700 hover:bg-blush-100 transition shrink-0">
+                    <button onclick="setCategoryFilter('Keluarga Inti')" data-cat="Keluarga Inti" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0">
                         Keluarga Inti
                     </button>
-                    <button onclick="setCategoryFilter('Keluarga')" data-cat="Keluarga" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-ivory-200 text-espresso-700 hover:bg-blush-100 transition shrink-0">
+                    <button onclick="setCategoryFilter('Keluarga')" data-cat="Keluarga" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0">
                         Keluarga
                     </button>
-                    <button onclick="setCategoryFilter('Teman Parents')" data-cat="Teman Parents" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-ivory-200 text-espresso-700 hover:bg-blush-100 transition shrink-0">
+                    <button onclick="setCategoryFilter('Teman Parents')" data-cat="Teman Parents" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0">
                         Teman Parents
                     </button>
-                    <button onclick="setCategoryFilter('Teman Sekolah')" data-cat="Teman Sekolah" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-ivory-200 text-espresso-700 hover:bg-blush-100 transition shrink-0">
+                    <button onclick="setCategoryFilter('Teman Sekolah')" data-cat="Teman Sekolah" class="cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0">
                         Teman Sekolah
                     </button>
                 </div>
 
-                <select id="status-filter" onchange="applyFilters()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-ivory-200 border border-blush-300 text-espresso-800 focus:outline-none focus:ring-2 focus:ring-rosewood-400">
+                <select id="status-filter" onchange="applyFilters()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 border border-ice-300 text-skyline-900 focus:outline-none focus:ring-2 focus:ring-azure-600">
                     <option value="ALL">Status: Semua Tamu</option>
                     <option value="CHECKED_IN">Sudah Check-in</option>
                     <option value="NOT_CHECKED_IN">Belum Check-in</option>
@@ -263,26 +246,26 @@
 
         <!-- Kartu Detail Tamu -->
         <section id="guest-detail-section" class="hidden transition-all duration-300">
-            <div class="bg-ivory-50 rounded-3xl shadow-md border-2 border-rosewood-300 overflow-hidden">
+            <div class="bg-white rounded-3xl shadow-md border-2 border-azure-600 overflow-hidden">
                 <!-- Header Kartu Detail -->
-                <div class="bg-gradient-to-r from-blush-100 via-ivory-200 to-blush-50 px-5 py-4 sm:px-6 sm:py-5 text-espresso-900 border-b border-blush-300 flex flex-wrap items-start justify-between gap-4">
+                <div class="bg-gradient-to-r from-azure-700 via-azure-600 to-azure-500 px-5 py-4 sm:px-6 sm:py-5 text-white flex flex-wrap items-start justify-between gap-4">
                     <div class="space-y-1.5 min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span id="detail-id-qr" class="px-2.5 py-0.5 rounded-lg bg-white/90 border border-blush-300 text-rosewood-700 font-mono text-xs sm:text-sm font-bold tracking-wider">
+                            <span id="detail-id-qr" class="px-2.5 py-0.5 rounded-lg bg-white/15 border border-white/25 text-white font-mono text-xs sm:text-sm font-bold tracking-wider">
                                 -
                             </span>
-                            <span id="detail-kategori" class="px-2.5 py-0.5 rounded-lg bg-blush-200/80 text-espresso-800 text-xs font-semibold">
+                            <span id="detail-kategori" class="px-2.5 py-0.5 rounded-lg bg-white/15 border border-white/25 text-azure-50 text-xs font-semibold">
                                 -
                             </span>
                         </div>
-                        <h2 id="detail-nama" class="font-display text-2xl sm:text-3xl font-extrabold text-espresso-900 tracking-tight break-words">
+                        <h2 id="detail-nama" class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight break-words">
                             Nama Tamu
                         </h2>
-                        <div id="detail-telepon-wrap" class="flex flex-wrap items-center gap-2 text-sm text-espresso-700 pt-0.5">
-                            <i class="fa-solid fa-phone text-rosewood-600 text-xs"></i>
-                            <span id="detail-telepon" class="font-medium">-</span>
+                        <div id="detail-telepon-wrap" class="flex flex-wrap items-center gap-2 text-sm text-azure-50 pt-0.5">
+                            <i class="fa-solid fa-phone text-azure-100 text-xs"></i>
+                            <span id="detail-telepon" class="font-medium text-white">-</span>
                             <a id="detail-wa-link" href="#" target="_blank" rel="noopener noreferrer"
-                               class="hidden ml-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-semibold transition">
+                               class="hidden ml-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-azure-700 hover:bg-azure-50 text-xs font-bold transition shadow-xs">
                                 <i class="fa-brands fa-whatsapp"></i> Chat WA
                             </a>
                         </div>
@@ -290,12 +273,12 @@
 
                     <!-- Nomor Undangan & Nomor Meja -->
                     <div class="flex items-center gap-2.5 self-stretch sm:self-center shrink-0">
-                        <div class="bg-ivory-50 border border-blush-300 rounded-2xl px-3.5 py-2.5 text-center min-w-[86px]">
-                            <span class="block text-[10px] uppercase tracking-wider text-espresso-600 font-semibold">No. Undangan</span>
-                            <span id="detail-no-undangan" class="font-display text-lg sm:text-xl font-extrabold text-espresso-900">-</span>
+                        <div class="bg-white/15 backdrop-blur-xs border border-white/25 rounded-2xl px-3.5 py-2.5 text-center min-w-[86px]">
+                            <span class="block text-[10px] uppercase tracking-wider text-azure-100 font-semibold">No. Undangan</span>
+                            <span id="detail-no-undangan" class="font-display text-lg sm:text-xl font-extrabold text-white">-</span>
                         </div>
-                        <div class="bg-gradient-to-br from-rosewood-500 to-rosewood-600 text-white rounded-2xl px-4 py-2.5 text-center min-w-[100px] shadow-xs">
-                            <span class="block text-[10px] uppercase tracking-wider text-blush-100 font-extrabold">Nomor Meja</span>
+                        <div class="bg-white text-azure-700 rounded-2xl px-4 py-2.5 text-center min-w-[100px] shadow-sm">
+                            <span class="block text-[10px] uppercase tracking-wider text-azure-600 font-extrabold">Nomor Meja</span>
                             <span id="detail-no-meja" class="font-display text-xl sm:text-2xl font-black leading-tight">-</span>
                         </div>
                     </div>
@@ -305,32 +288,32 @@
                 <div class="p-5 sm:p-6 space-y-5">
                     <!-- Grid Qty Dewasa, Qty Anak, Qty Suster -->
                     <div>
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-espresso-600 mb-2.5 flex items-center gap-1.5">
-                            <i class="fa-solid fa-users text-rosewood-600"></i> Rincian Jumlah Tamu (Qty Dewasa, Anak &amp; Suster)
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-skyline-500 mb-2.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-users text-azure-600"></i> Rincian Jumlah Tamu (Qty Dewasa, Anak &amp; Suster)
                         </h3>
                         <div class="grid grid-cols-3 gap-3">
-                            <div class="bg-ivory-100 border border-blush-300/80 rounded-2xl p-3.5 text-center">
-                                <div class="w-8 h-8 mx-auto mb-1.5 rounded-full bg-blush-100 text-rosewood-700 flex items-center justify-center text-sm">
+                            <div class="bg-azure-50 border border-ice-300 rounded-2xl p-3.5 text-center">
+                                <div class="w-8 h-8 mx-auto mb-1.5 rounded-full bg-azure-100 text-azure-700 flex items-center justify-center text-sm">
                                     <i class="fa-solid fa-user-tie"></i>
                                 </div>
-                                <span id="detail-qty-dewasa" class="block font-display text-2xl font-extrabold text-espresso-900">0</span>
-                                <span class="text-xs font-semibold text-espresso-600">Qty Dewasa</span>
+                                <span id="detail-qty-dewasa" class="block font-display text-2xl font-extrabold text-skyline-900">0</span>
+                                <span class="text-xs font-semibold text-skyline-700">Qty Dewasa</span>
                             </div>
 
-                            <div class="bg-ivory-100 border border-blush-300/80 rounded-2xl p-3.5 text-center">
-                                <div class="w-8 h-8 mx-auto mb-1.5 rounded-full bg-blush-100 text-rosewood-700 flex items-center justify-center text-sm">
+                            <div class="bg-azure-50 border border-ice-300 rounded-2xl p-3.5 text-center">
+                                <div class="w-8 h-8 mx-auto mb-1.5 rounded-full bg-azure-100 text-azure-700 flex items-center justify-center text-sm">
                                     <i class="fa-solid fa-child-reaching"></i>
                                 </div>
-                                <span id="detail-qty-anak" class="block font-display text-2xl font-extrabold text-espresso-900">0</span>
-                                <span class="text-xs font-semibold text-espresso-600">Qty Anak</span>
+                                <span id="detail-qty-anak" class="block font-display text-2xl font-extrabold text-skyline-900">0</span>
+                                <span class="text-xs font-semibold text-skyline-700">Qty Anak</span>
                             </div>
 
-                            <div class="bg-ivory-100 border border-blush-300/80 rounded-2xl p-3.5 text-center">
-                                <div class="w-8 h-8 mx-auto mb-1.5 rounded-full bg-blush-100 text-rosewood-700 flex items-center justify-center text-sm">
+                            <div class="bg-azure-50 border border-ice-300 rounded-2xl p-3.5 text-center">
+                                <div class="w-8 h-8 mx-auto mb-1.5 rounded-full bg-azure-100 text-azure-700 flex items-center justify-center text-sm">
                                     <i class="fa-solid fa-user-nurse"></i>
                                 </div>
-                                <span id="detail-qty-suster" class="block font-display text-2xl font-extrabold text-espresso-900">0</span>
-                                <span class="text-xs font-semibold text-espresso-600">Qty Suster</span>
+                                <span id="detail-qty-suster" class="block font-display text-2xl font-extrabold text-skyline-900">0</span>
+                                <span class="text-xs font-semibold text-skyline-700">Qty Suster</span>
                             </div>
                         </div>
                     </div>
@@ -339,53 +322,53 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                         <div id="box-checkin" class="rounded-2xl p-4 border transition">
                             <div class="flex items-center justify-between mb-1.5">
-                                <span class="text-xs font-bold uppercase tracking-wider text-espresso-600">Waktu Check-in</span>
+                                <span class="text-xs font-bold uppercase tracking-wider text-skyline-700">Waktu Check-in</span>
                                 <span id="badge-checkin" class="px-2.5 py-0.5 rounded-full text-xs font-bold">
                                     Belum Check-in
                                 </span>
                             </div>
-                            <p id="detail-waktu-checkin" class="font-display text-base sm:text-lg font-bold text-espresso-900">
+                            <p id="detail-waktu-checkin" class="font-display text-base sm:text-lg font-bold text-skyline-900">
                                 -
                             </p>
-                            <p id="detail-petugas-checkin" class="text-xs text-espresso-600 mt-1 hidden"></p>
+                            <p id="detail-petugas-checkin" class="text-xs text-skyline-700 mt-1 hidden"></p>
                         </div>
 
                         <div id="box-souvenir" class="rounded-2xl p-4 border transition">
                             <div class="flex items-center justify-between mb-1.5">
-                                <span class="text-xs font-bold uppercase tracking-wider text-espresso-600">Waktu Penukaran Souvenir</span>
+                                <span class="text-xs font-bold uppercase tracking-wider text-skyline-700">Waktu Penukaran Souvenir</span>
                                 <span id="badge-souvenir" class="px-2.5 py-0.5 rounded-full text-xs font-bold">
                                     Belum Tukar
                                 </span>
                             </div>
-                            <p id="detail-waktu-souvenir" class="font-display text-base sm:text-lg font-bold text-espresso-900">
+                            <p id="detail-waktu-souvenir" class="font-display text-base sm:text-lg font-bold text-skyline-900">
                                 -
                             </p>
-                            <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-espresso-700">
-                                <span id="detail-qty-souvenir" class="px-2 py-0.5 bg-ivory-50 border border-blush-300 rounded-md font-medium">Souvenir: 0</span>
-                                <span id="detail-qty-souvenir-sekolah" class="px-2 py-0.5 bg-ivory-50 border border-blush-300 rounded-md font-medium">Souvenir Sekolah: 0</span>
+                            <div class="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-skyline-700">
+                                <span id="detail-qty-souvenir" class="px-2 py-0.5 bg-white border border-ice-300 rounded-md font-medium text-skyline-900">Souvenir: 0</span>
+                                <span id="detail-qty-souvenir-sekolah" class="px-2 py-0.5 bg-white border border-ice-300 rounded-md font-medium text-skyline-900">Souvenir Sekolah: 0</span>
                             </div>
-                            <p id="detail-petugas-souvenir" class="text-xs text-espresso-600 mt-1 hidden"></p>
+                            <p id="detail-petugas-souvenir" class="text-xs text-skyline-700 mt-1 hidden"></p>
                         </div>
                     </div>
 
-                    <!-- Footer Aksi: Tombol Cek QR Invitation, Salin & Kembali -->
-                    <div class="pt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-blush-200">
+                    <!-- Footer Aksi Kartu Detail: Tombol Cek QR Invitation, Salin & Kembali -->
+                    <div class="pt-3 flex flex-wrap items-center justify-between gap-2.5 border-t border-ice-200">
                         <div class="flex flex-wrap items-center gap-2">
                             <a id="btn-cek-qr-invitation" href="#" target="_blank" rel="noopener noreferrer"
-                                class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-rosewood-500 to-rosewood-600 hover:from-rosewood-600 hover:to-rosewood-700 active:scale-[0.98] text-white text-xs sm:text-sm font-display font-bold shadow-xs transition">
+                                class="hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-azure-600 to-azure-500 hover:from-azure-700 hover:to-azure-600 active:scale-[0.98] text-white text-xs sm:text-sm font-display font-bold shadow-sm transition">
                                 <i class="fa-solid fa-image"></i>
                                 <span>Cek QR Invitation</span>
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
                             </a>
-                            <span id="no-qr-invitation-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ivory-200 text-espresso-500 text-xs font-medium">
+                            <span id="no-qr-invitation-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-ice-50 border border-ice-200 text-skyline-500 text-xs font-medium">
                                 <i class="fa-regular fa-image"></i> Link Kartu PNG belum tersedia
                             </span>
-                            <button onclick="copyGuestSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-ivory-200 hover:bg-blush-100 text-espresso-800 border border-blush-300/70 text-xs font-semibold transition">
+                            <button onclick="copyGuestSummary()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-azure-50 hover:bg-azure-100 text-azure-700 border border-ice-300 text-xs font-semibold transition">
                                 <i class="fa-regular fa-copy"></i> <span id="copy-label">Salin Info</span>
                             </button>
                         </div>
 
-                        <button onclick="closeDetailCard()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-espresso-900 hover:bg-espresso-800 text-ivory-50 text-xs font-semibold transition ml-auto">
+                        <button onclick="closeDetailCard()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-ice-50 hover:bg-azure-100 text-skyline-700 hover:text-skyline-900 border border-ice-300 text-xs font-semibold transition ml-auto">
                             <i class="fa-solid fa-list"></i> Kembali ke Daftar
                         </button>
                     </div>
@@ -394,59 +377,53 @@
         </section>
 
         <!-- Daftar Hasil Pencarian / Direktori Tamu -->
-        <section class="space-y-3">
+        <section class="space-y-3 pb-6">
             <div class="flex items-center justify-between px-1">
-                <h3 class="font-display font-bold text-sm sm:text-base text-espresso-900 flex items-center gap-2">
+                <h3 class="font-display font-bold text-sm sm:text-base text-skyline-900 flex items-center gap-2">
                     <span>Daftar Undangan</span>
-                    <span id="result-count-badge" class="px-2.5 py-0.5 rounded-full bg-blush-200 text-rosewood-700 text-xs font-bold">0</span>
+                    <span id="result-count-badge" class="px-2.5 py-0.5 rounded-full bg-azure-100 border border-ice-300 text-azure-700 text-xs font-bold">0</span>
                 </h3>
-                <span class="text-xs text-espresso-600">Klik kartu tamu untuk melihat detail</span>
+                <span class="text-xs text-skyline-500">Klik kartu tamu untuk melihat detail</span>
             </div>
 
             <div id="guest-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                <div class="bg-ivory-50 p-4 rounded-2xl border border-blush-300 animate-pulse space-y-2">
-                    <div class="h-4 bg-blush-200/80 rounded w-1/3"></div>
-                    <div class="h-5 bg-blush-200/80 rounded w-2/3"></div>
-                    <div class="h-3 bg-blush-200/80 rounded w-1/2"></div>
+                <div class="bg-white p-4 rounded-2xl border border-ice-300 animate-pulse space-y-2">
+                    <div class="h-4 bg-ice-200 rounded w-1/3"></div>
+                    <div class="h-5 bg-ice-200 rounded w-2/3"></div>
+                    <div class="h-3 bg-ice-200 rounded w-1/2"></div>
                 </div>
-                <div class="bg-ivory-50 p-4 rounded-2xl border border-blush-300 animate-pulse space-y-2">
-                    <div class="h-4 bg-blush-200/80 rounded w-1/3"></div>
-                    <div class="h-5 bg-blush-200/80 rounded w-2/3"></div>
-                    <div class="h-3 bg-blush-200/80 rounded w-1/2"></div>
+                <div class="bg-white p-4 rounded-2xl border border-ice-300 animate-pulse space-y-2">
+                    <div class="h-4 bg-ice-200 rounded w-1/3"></div>
+                    <div class="h-5 bg-ice-200 rounded w-2/3"></div>
+                    <div class="h-3 bg-ice-200 rounded w-1/2"></div>
                 </div>
             </div>
 
             <!-- Empty State -->
-            <div id="empty-state" class="hidden bg-ivory-50 rounded-3xl border border-blush-300 p-8 text-center space-y-2">
-                <div class="w-12 h-12 rounded-full bg-blush-100 text-rosewood-600 flex items-center justify-center mx-auto text-xl">
+            <div id="empty-state" class="hidden bg-white rounded-3xl border border-ice-300 p-8 text-center space-y-2">
+                <div class="w-12 h-12 rounded-full bg-azure-50 border border-ice-300 text-azure-600 flex items-center justify-center mx-auto text-xl">
                     <i class="fa-solid fa-user-slash"></i>
                 </div>
-                <h4 class="font-display font-bold text-espresso-900">Tamu Tidak Ditemukan</h4>
-                <p class="text-xs sm:text-sm text-espresso-600 max-w-md mx-auto">
+                <h4 class="font-display font-bold text-skyline-900">Tamu Tidak Ditemukan</h4>
+                <p class="text-xs sm:text-sm text-skyline-500 max-w-md mx-auto">
                     Tidak ada tamu yang cocok dengan kata kunci atau filter yang dipilih. Periksa kembali ID_QR, Nama, atau Nomor Telepon.
                 </p>
-                <button onclick="resetAllFilters()" class="mt-2 px-4 py-2 rounded-xl bg-rosewood-500 hover:bg-rosewood-600 text-white font-bold text-xs transition">
+                <button onclick="resetAllFilters()" class="mt-2 px-4 py-2 rounded-xl bg-azure-600 hover:bg-azure-700 text-white font-bold text-xs transition shadow-xs">
                     Reset Pencarian &amp; Filter
                 </button>
             </div>
         </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="max-w-4xl w-full mx-auto px-4 py-6 text-center text-xs text-espresso-600 space-y-1">
-        <p>Louis Birthday Guest Management &bull; JSONP Live Sync (Read-Only)</p>
-        <p class="text-[11px] text-espresso-500">Mengambil data langsung via &lt;script&gt; JSONP tanpa mengubah isi spreadsheet.</p>
-    </footer>
-
     <!-- Toast Notifikasi -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-espresso-900 text-ivory-50 text-xs sm:text-sm font-semibold shadow-xl border border-rosewood-400/50">
-        <i id="toast-icon" class="fa-solid fa-circle-check text-blush-300"></i>
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-white text-skyline-900 text-xs sm:text-sm font-semibold shadow-lg border border-azure-600">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-azure-600"></i>
         <span id="toast-message">Pesan notifikasi</span>
     </div>
 
     <script>
         // =========================================================================
-        // KONFIGURASI GOOGLE SHEETS & JSONP
+        // KONFIGURASI GOOGLE SHEETS & JSONP (READ-ONLY)
         // =========================================================================
         const SPREADSHEET_ID = '1NAXkeZEdDrwDHe0yzmhwS1iTFymjlaxVD5M5F-FRZiE';
         const SHEET_DATABASE = 'Guest_Database';
@@ -454,8 +431,8 @@
         const SHEET_SOUVENIR = 'Souvenir_Redemption';
 
         const LOCAL_STORAGE_KEY = 'louis_birthday_guests_jsonp_v1';
-        const AUTO_SYNC_INTERVAL_MS = 15000; // Sinkronisasi otomatis setiap 15 detik
-        const JSONP_TIMEOUT_MS = 8000;       // Batas waktu tunggu per permintaan JSONP (8 detik)
+        const AUTO_SYNC_INTERVAL_MS = 15000; // Auto-sync setiap 15 detik
+        const JSONP_TIMEOUT_MS = 8000;       // Timeout 8 detik per permintaan JSONP
 
         // State Aplikasi
         let allGuests = [];
@@ -463,7 +440,7 @@
         let selectedGuest = null;
         let currentCategoryFilter = 'ALL';
 
-        // Data tambahan dari tab Guest_Checkin & Souvenir_Redemption
+        // Map data tambahan dari Guest_Checkin & Souvenir_Redemption
         let checkinMapById = new Map();
         let checkinMapByName = new Map();
         let souvenirMapById = new Map();
@@ -480,7 +457,7 @@
         let autoSyncTimer = null;
         let isSyncInProgress = false;
 
-        // Data cadangan awal jika koneksi JSONP gagal / timeout
+        // Data sampel cadangan jika offline atau JSONP timeout
         const FALLBACK_GUESTS = [
             {
                 id_qr: "GI-ABE-8637", no_undangan: "001", nama: "Abe", telepon: "628123456789",
@@ -493,6 +470,20 @@
                 id_qr: "TS-AID-4412", no_undangan: "002", nama: "Aiden gavriel amadeus lengkong", telepon: "628119876543",
                 kategori: "Teman Sekolah", no_meja: "KIDS 2", qty_dewasa: 2, qty_anak: 1, qty_suster: 0,
                 qty_souvenir: 1, qty_souvenir_sekolah: 1, waktu_checkin: "2026-11-26 18:22:10",
+                sudah_checkin: "Sudah", petugas_checkin: "Gloria", waktu_souvenir: "",
+                sudah_souvenir: "", petugas_souvenir: "", qr_url: "", link_kartu_png: ""
+            },
+            {
+                id_qr: "KI-PBM-5521", no_undangan: "003", nama: "Papi bobby & Mama lalan", telepon: "628135566778",
+                kategori: "Keluarga Inti", no_meja: "VIP 1", qty_dewasa: 2, qty_anak: 1, qty_suster: 0,
+                qty_souvenir: 2, qty_souvenir_sekolah: 0, waktu_checkin: "2026-11-26 18:28:45",
+                sudah_checkin: "Sudah", petugas_checkin: "Gloria", waktu_souvenir: "",
+                sudah_souvenir: "", petugas_souvenir: "", qr_url: "", link_kartu_png: ""
+            },
+            {
+                id_qr: "TP-HEP-7741", no_undangan: "008", nama: "Bu Hepi", telepon: "628151122334",
+                kategori: "Teman Parents", no_meja: "MEJA 3", qty_dewasa: 2, qty_anak: 0, qty_suster: 0,
+                qty_souvenir: 1, qty_souvenir_sekolah: 0, waktu_checkin: "2026-11-26 18:35:00",
                 sudah_checkin: "Sudah", petugas_checkin: "Gloria", waktu_souvenir: "",
                 sudah_souvenir: "", petugas_souvenir: "", qr_url: "", link_kartu_png: ""
             },
@@ -522,28 +513,21 @@
                 }
             });
 
-            const manualQrInput = document.getElementById('manual-qr-input');
-            manualQrInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    lookupManualIdQr();
-                }
-            });
-
-            // Muat cache lokal segera jika tersedia agar UI langsung responsif
-            const cachedRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
-            if (cachedRaw) {
-                try {
+            // Muat cache lokal segera jika tersedia
+            try {
+                const cachedRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                if (cachedRaw) {
                     const cachedData = JSON.parse(cachedRaw);
                     if (Array.isArray(cachedData) && cachedData.length > 0) {
                         allGuests = cachedData;
                         applyFilters();
                     }
-                } catch (err) {
-                    console.warn('Cache lokal tidak valid:', err);
                 }
+            } catch (err) {
+                console.warn('Cache lokal tidak dapat dibaca:', err);
             }
 
-            // Mulai sinkronisasi JSONP pertama dan jalankan interval 15 detik
+            // Sinkronisasi awal dan interval otomatis 15 detik
             syncAllSheets(false);
             startAutoSyncInterval();
         });
@@ -564,14 +548,14 @@
             const label = document.getElementById('autosync-label');
 
             if (isAutoSyncEnabled) {
-                btn.className = 'flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-blush-50 hover:bg-blush-100 text-rosewood-700 border border-blush-300 transition text-xs font-semibold';
-                icon.className = 'fa-solid fa-bolt text-rosewood-500';
+                btn.className = 'flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-azure-50 hover:bg-azure-100 text-azure-700 border border-ice-300 transition text-xs font-semibold';
+                icon.className = 'fa-solid fa-bolt text-azure-600';
                 label.textContent = 'Live 15s';
                 syncAllSheets(false);
                 showToast('Live Auto-Sync (15 detik) aktif');
             } else {
-                btn.className = 'flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-ivory-200 hover:bg-blush-100 text-espresso-600 border border-blush-300 transition text-xs font-semibold';
-                icon.className = 'fa-solid fa-pause text-espresso-500';
+                btn.className = 'flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-ice-50 hover:bg-ice-100 text-skyline-500 border border-ice-200 transition text-xs font-semibold';
+                icon.className = 'fa-solid fa-pause text-skyline-500';
                 label.textContent = 'Manual';
                 showToast('Auto-Sync dijeda');
             }
@@ -638,7 +622,7 @@
                     if (!settled) {
                         settled = true;
                         cleanup();
-                        reject(new Error(`Gagal memuat skrip JSONP untuk tab "${sheetName}" (cek izin akses / publikasi sheet).`));
+                        reject(new Error(`Gagal memuat skrip JSONP untuk tab "${sheetName}".`));
                     }
                 };
 
@@ -666,8 +650,8 @@
                 }
 
                 const [checkinResult, souvenirResult] = await Promise.allSettled([
-                    loadSheetViaJsonp(SHEET_CHECKIN, 6000),
-                    loadSheetViaJsonp(SHEET_SOUVENIR, 6000)
+                    loadSheetViaJsonp(SHEET_CHECKIN, JSONP_TIMEOUT_MS),
+                    loadSheetViaJsonp(SHEET_SOUVENIR, JSONP_TIMEOUT_MS)
                 ]);
 
                 rebuildAuxiliaryMaps(
@@ -680,7 +664,7 @@
                 try {
                     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(allGuests));
                 } catch (e) {
-                    // Abaikan error kuota storage
+                    // Abaikan error penyimpanan lokal penuh
                 }
 
                 document.getElementById('access-alert').classList.add('hidden');
@@ -722,8 +706,8 @@
                     allGuests = FALLBACK_GUESTS;
                 }
 
-                updateConnectionStatus('error', `Gagal / Cadangan (${allGuests.length})`, 'Gagal Sync');
-                showAccessAlert('Koneksi JSONP Gagal / Timeout', `${shortReason} Pastikan spreadsheet sudah dibuka (Anyone with the link -> Viewer atau Publish to web).`);
+                updateConnectionStatus('error', `Cadangan (${allGuests.length})`, 'Offline / Timeout');
+                showAccessAlert('Koneksi JSONP Gagal / Timeout', `${shortReason} Menampilkan data cadangan sementara.`);
                 applyFilters();
 
                 if (isManualRefresh) {
@@ -825,9 +809,7 @@
 
             if (checkinTable && Array.isArray(checkinTable.rows)) {
                 const cols = (checkinTable.cols || []).map(c => (c.label || '').toLowerCase().trim());
-                const rows = checkinTable.rows;
-
-                rows.forEach((row, rIdx) => {
+                checkinTable.rows.forEach((row, rIdx) => {
                     const cells = (row.c || []).map((_, i) => getCellText(row, i));
                     if (cells.every(v => !v)) return;
 
@@ -858,9 +840,7 @@
 
             if (souvenirTable && Array.isArray(souvenirTable.rows)) {
                 const cols = (souvenirTable.cols || []).map(c => (c.label || '').toLowerCase().trim());
-                const rows = souvenirTable.rows;
-
-                rows.forEach((row, rIdx) => {
+                souvenirTable.rows.forEach((row, rIdx) => {
                     const cells = (row.c || []).map((_, i) => getCellText(row, i));
                     if (cells.every(v => !v)) return;
 
@@ -931,14 +911,14 @@
             }
 
             if (state === 'online') {
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-600';
-                dotMobile.className = 'w-2 h-2 rounded-full bg-emerald-600 shrink-0';
+                dot.className = 'w-2 h-2 rounded-full bg-azure-600';
+                dotMobile.className = 'w-2 h-2 rounded-full bg-azure-600 shrink-0';
             } else if (state === 'loading') {
-                dot.className = 'w-2 h-2 rounded-full bg-rosewood-400 animate-ping';
-                dotMobile.className = 'w-2 h-2 rounded-full bg-rosewood-400 animate-ping shrink-0';
+                dot.className = 'w-2 h-2 rounded-full bg-azure-500 animate-ping';
+                dotMobile.className = 'w-2 h-2 rounded-full bg-azure-500 animate-ping shrink-0';
             } else {
-                dot.className = 'w-2 h-2 rounded-full bg-rose-600';
-                dotMobile.className = 'w-2 h-2 rounded-full bg-rose-600 shrink-0';
+                dot.className = 'w-2 h-2 rounded-full bg-azure-700';
+                dotMobile.className = 'w-2 h-2 rounded-full bg-azure-700 shrink-0';
             }
         }
 
@@ -956,8 +936,8 @@
             document.querySelectorAll('.cat-pill').forEach(btn => {
                 const isActive = btn.getAttribute('data-cat') === category;
                 btn.className = isActive
-                    ? 'cat-pill active px-3 py-1.5 rounded-xl text-xs font-semibold bg-espresso-900 text-ivory-50 transition shrink-0'
-                    : 'cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-ivory-200 text-espresso-700 hover:bg-blush-100 transition shrink-0';
+                    ? 'cat-pill active px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-600 text-white transition shrink-0'
+                    : 'cat-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-azure-50 text-skyline-700 hover:bg-azure-100 hover:text-azure-700 border border-ice-200 transition shrink-0';
             });
             applyFilters();
         }
@@ -972,7 +952,6 @@
 
         function resetAllFilters() {
             document.getElementById('search-input').value = '';
-            document.getElementById('manual-qr-input').value = '';
             document.getElementById('btn-clear-search').classList.add('hidden');
             document.getElementById('status-filter').value = 'ALL';
             setCategoryFilter('ALL');
@@ -1020,15 +999,6 @@
             }
         }
 
-        function lookupManualIdQr() {
-            const rawInput = (document.getElementById('manual-qr-input').value || '').trim();
-            if (!rawInput) {
-                showToast('Masukkan ID_QR terlebih dahulu', 'warning');
-                return;
-            }
-            handleScannedQrCode(rawInput);
-        }
-
         function isGuestCheckedIn(guest) {
             const flag = (guest.sudah_checkin || '').toLowerCase();
             return Boolean(guest.waktu_checkin) || flag.includes('sudah') || flag.includes('hadir') || flag === 'yes' || flag === 'true';
@@ -1062,52 +1032,52 @@
 
                 return `
                 <div onclick="selectGuestByIndex(${index})"
-                     class="group bg-ivory-50 hover:bg-blush-50 rounded-2xl p-4 border border-blush-300/90 hover:border-rosewood-400 shadow-xs hover:shadow-sm transition cursor-pointer flex flex-col justify-between gap-3">
+                     class="group bg-white hover:bg-azure-50/70 rounded-2xl p-4 border border-ice-300 hover:border-azure-600 shadow-xs hover:shadow-sm transition cursor-pointer flex flex-col justify-between gap-3">
                     <div class="flex items-start justify-between gap-2">
                         <div class="space-y-1 min-w-0">
                             <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-ivory-200 text-espresso-800 border border-blush-300">
+                                <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg bg-ice-50 text-azure-700 border border-ice-300">
                                     ${escapeHtml(guest.id_qr || '-')}
                                 </span>
-                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-blush-100 text-rosewood-700 border border-blush-200">
+                                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-azure-100 text-azure-700">
                                     ${escapeHtml(guest.kategori)}
                                 </span>
                             </div>
-                            <h4 class="font-display font-bold text-base text-espresso-900 group-hover:text-rosewood-700 transition truncate">
+                            <h4 class="font-display font-bold text-base text-skyline-900 group-hover:text-azure-700 transition truncate">
                                 ${escapeHtml(guest.nama)}
                             </h4>
-                            <p class="text-xs text-espresso-600 flex items-center gap-2 truncate">
-                                <span><i class="fa-solid fa-phone text-[10px] text-rosewood-500 mr-1"></i>${escapeHtml(guest.telepon || 'Tidak ada no. telepon')}</span>
+                            <p class="text-xs text-skyline-500 flex items-center gap-2 truncate">
+                                <span><i class="fa-solid fa-phone text-[10px] text-azure-600 mr-1"></i>${escapeHtml(guest.telepon || 'Tidak ada no. telepon')}</span>
                             </p>
                         </div>
 
                         <div class="text-right shrink-0">
-                            <span class="inline-block px-2.5 py-1 rounded-xl bg-blush-100 text-rosewood-700 border border-blush-300 font-display font-bold text-xs">
+                            <span class="inline-block px-2.5 py-1 rounded-xl bg-azure-50 text-azure-700 border border-ice-300 font-display font-bold text-xs">
                                 ${escapeHtml(guest.no_meja)}
                             </span>
-                            <span class="block text-[11px] text-espresso-500 mt-1 font-medium">Und. #${escapeHtml(guest.no_undangan || '-')}</span>
+                            <span class="block text-[11px] text-skyline-500 mt-1 font-medium">Und. #${escapeHtml(guest.no_undangan || '-')}</span>
                         </div>
                     </div>
 
-                    <div class="pt-2.5 border-t border-blush-200/80 flex items-center justify-between gap-2 text-xs">
-                        <span class="text-espresso-700 font-medium truncate">
-                            <i class="fa-solid fa-users text-rosewood-500 mr-1"></i>
-                            ${totalPax} Tamu <span class="text-espresso-500">(${guest.qty_dewasa}D / ${guest.qty_anak}A / ${guest.qty_suster}S)</span>
+                    <div class="pt-2.5 border-t border-ice-200 flex items-center justify-between gap-2 text-xs">
+                        <span class="text-skyline-700 font-medium truncate">
+                            <i class="fa-solid fa-users text-azure-600 mr-1"></i>
+                            ${totalPax} Tamu <span class="text-skyline-500">(${guest.qty_dewasa}D / ${guest.qty_anak}A / ${guest.qty_suster}S)</span>
                         </span>
                         <div class="flex items-center gap-1.5 shrink-0">
                             ${invitationUrl
                                 ? `<a href="${escapeHtml(invitationUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Cek QR Invitation (Kartu PNG)"
-                                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blush-100 hover:bg-blush-200 text-rosewood-700 border border-blush-300 font-bold text-[11px] transition">
+                                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-azure-100 hover:bg-azure-200 text-azure-700 border border-ice-300 font-bold text-[11px] transition">
                                       <i class="fa-solid fa-qrcode"></i> QR Card
                                    </a>`
                                 : ''
                             }
                             ${checkedIn
-                                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold text-[11px]"><i class="fa-solid fa-check mr-1"></i>Hadir</span>`
-                                : `<span class="px-2 py-0.5 rounded-full bg-ivory-200 text-espresso-600 font-semibold text-[11px]">Belum Hadir</span>`
+                                ? `<span class="px-2 py-0.5 rounded-full bg-azure-600 text-white font-bold text-[11px]"><i class="fa-solid fa-check mr-1"></i>Hadir</span>`
+                                : `<span class="px-2 py-0.5 rounded-full bg-ice-50 text-skyline-500 border border-ice-200 font-semibold text-[11px]">Belum Hadir</span>`
                             }
                             ${souvenirDone
-                                ? `<span class="px-2 py-0.5 rounded-full bg-blush-200 text-rosewood-700 font-bold text-[11px]" title="Souvenir sudah ditukar"><i class="fa-solid fa-gift"></i></span>`
+                                ? `<span class="px-2 py-0.5 rounded-full bg-azure-100 text-azure-700 border border-ice-300 font-bold text-[11px]" title="Souvenir sudah ditukar"><i class="fa-solid fa-gift"></i></span>`
                                 : ''
                             }
                         </div>
@@ -1162,11 +1132,11 @@
             const petugasCheckinEl = document.getElementById('detail-petugas-checkin');
 
             if (checkedIn) {
-                boxCheckin.className = 'rounded-2xl p-4 border bg-emerald-50/80 border-emerald-200 transition';
-                badgeCheckin.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-700 text-white';
+                boxCheckin.className = 'rounded-2xl p-4 border bg-azure-50 border-azure-600 transition';
+                badgeCheckin.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-azure-600 text-white';
                 badgeCheckin.textContent = 'Sudah Check-in';
                 waktuCheckinEl.textContent = guest.waktu_checkin || 'Tercatat Hadir';
-                waktuCheckinEl.className = 'font-display text-base sm:text-lg font-bold text-espresso-900';
+                waktuCheckinEl.className = 'font-display text-base sm:text-lg font-bold text-skyline-900';
                 if (guest.petugas_checkin) {
                     petugasCheckinEl.textContent = `Petugas: ${guest.petugas_checkin}`;
                     petugasCheckinEl.classList.remove('hidden');
@@ -1174,11 +1144,11 @@
                     petugasCheckinEl.classList.add('hidden');
                 }
             } else {
-                boxCheckin.className = 'rounded-2xl p-4 border bg-ivory-100 border-blush-300/80 transition';
-                badgeCheckin.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-ivory-200 text-espresso-600';
+                boxCheckin.className = 'rounded-2xl p-4 border bg-ice-50 border-ice-200 transition';
+                badgeCheckin.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-skyline-500 border border-ice-300';
                 badgeCheckin.textContent = 'Belum Check-in';
                 waktuCheckinEl.textContent = 'Belum melakukan check-in';
-                waktuCheckinEl.className = 'font-sans text-sm font-medium text-espresso-500 italic';
+                waktuCheckinEl.className = 'font-sans text-sm font-medium text-skyline-500 italic';
                 petugasCheckinEl.classList.add('hidden');
             }
 
@@ -1192,11 +1162,11 @@
             document.getElementById('detail-qty-souvenir-sekolah').textContent = `Souvenir Sekolah: ${guest.qty_souvenir_sekolah}`;
 
             if (souvenirDone) {
-                boxSouvenir.className = 'rounded-2xl p-4 border bg-blush-100/90 border-rosewood-300 transition';
-                badgeSouvenir.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rosewood-600 text-white';
+                boxSouvenir.className = 'rounded-2xl p-4 border bg-azure-50 border-azure-500 transition';
+                badgeSouvenir.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-azure-500 text-white';
                 badgeSouvenir.textContent = 'Sudah Ditukar';
                 waktuSouvenirEl.textContent = guest.waktu_souvenir || 'Sudah Menukar';
-                waktuSouvenirEl.className = 'font-display text-base sm:text-lg font-bold text-espresso-900';
+                waktuSouvenirEl.className = 'font-display text-base sm:text-lg font-bold text-skyline-900';
                 if (guest.petugas_souvenir) {
                     petugasSouvenirEl.textContent = `Petugas: ${guest.petugas_souvenir}`;
                     petugasSouvenirEl.classList.remove('hidden');
@@ -1204,14 +1174,15 @@
                     petugasSouvenirEl.classList.add('hidden');
                 }
             } else {
-                boxSouvenir.className = 'rounded-2xl p-4 border bg-ivory-100 border-blush-300/80 transition';
-                badgeSouvenir.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-ivory-200 text-espresso-600';
+                boxSouvenir.className = 'rounded-2xl p-4 border bg-ice-50 border-ice-200 transition';
+                badgeSouvenir.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-skyline-500 border border-ice-300';
                 badgeSouvenir.textContent = 'Belum Tukar';
                 waktuSouvenirEl.textContent = 'Belum menukar souvenir';
-                waktuSouvenirEl.className = 'font-sans text-sm font-medium text-espresso-500 italic';
+                waktuSouvenirEl.className = 'font-sans text-sm font-medium text-skyline-500 italic';
                 petugasSouvenirEl.classList.add('hidden');
             }
 
+            // Tombol Cek QR Invitation: prioritas Link Kartu PNG (Kolom T), fallback ke QR_URL (Kolom R)
             const btnCekQr = document.getElementById('btn-cek-qr-invitation');
             const noQrBadge = document.getElementById('no-qr-invitation-badge');
             const invitationUrl = guest.link_kartu_png || guest.qr_url;
@@ -1399,7 +1370,6 @@
                 || allGuests.find(g => (g.id_qr || '').trim().toLowerCase().includes(lowerId));
 
             document.getElementById('search-input').value = extractedId;
-            document.getElementById('manual-qr-input').value = extractedId;
             document.getElementById('btn-clear-search').classList.remove('hidden');
             applyFilters();
 
@@ -1422,11 +1392,11 @@
 
             msgEl.textContent = message;
             if (type === 'error') {
-                icon.className = 'fa-solid fa-circle-xmark text-rose-400';
+                icon.className = 'fa-solid fa-circle-xmark text-azure-700';
             } else if (type === 'warning') {
-                icon.className = 'fa-solid fa-triangle-exclamation text-blush-300';
+                icon.className = 'fa-solid fa-triangle-exclamation text-azure-500';
             } else {
-                icon.className = 'fa-solid fa-circle-check text-blush-300';
+                icon.className = 'fa-solid fa-circle-check text-azure-600';
             }
 
             toast.classList.remove('hidden');
