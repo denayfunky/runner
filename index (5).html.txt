@@ -1,0 +1,545 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Guest Management & QR Invitation Portal — Live GAS</title>
+   <!-- Tailwind CSS -->
+   <script src="https://cdn.tailwindcss.com"></script>
+   <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+   <!-- Lucide Icons -->
+   <script src="https://unpkg.com/lucide@latest"></script>
+   <!-- QRCode.js for instant client-side QR rendering -->
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+   <script>
+       tailwind.config = {
+           theme: {
+               extend: {
+                   fontFamily: {
+                       sans: ['Inter', 'sans-serif'],
+                       display: ['Plus Jakarta Sans', 'sans-serif'],
+                   },
+                   colors: {
+                       navy: {
+                           DEFAULT: '#16365d',
+                           light: '#224c80',
+                           dark: '#0f2542',
+                           50: '#f0f4f9',
+                           100: '#dce5f0',
+                       }
+                   }
+               }
+           }
+       }
+   </script>
+   <style>
+       /* Custom subtle scrollbar & smooth transitions */
+       ::-webkit-scrollbar {
+           width: 6px;
+           height: 6px;
+       }
+       ::-webkit-scrollbar-track {
+           background: #f8fafc;
+       }
+       ::-webkit-scrollbar-thumb {
+           background: #cbd5e1;
+           border-radius: 9999px;
+       }
+       ::-webkit-scrollbar-thumb:hover {
+           background: #94a3b8;
+       }
+       .no-scrollbar::-webkit-scrollbar {
+           display: none;
+       }
+       .no-scrollbar {
+           -ms-overflow-style: none;
+           scrollbar-width: none;
+       }
+       .modal-backdrop {
+           background-color: rgba(15, 37, 66, 0.55);
+           backdrop-filter: blur(4px);
+       }
+       .invite-card-bg {
+           background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.09) 0%, transparent 60%),
+                       linear-gradient(135deg, #16365d 0%, #0f2542 100%);
+       }
+       @keyframes pulse-dot {
+           0%, 100% { opacity: 1; transform: scale(1); }
+           50% { opacity: 0.45; transform: scale(1.25); }
+       }
+       .live-dot {
+           animation: pulse-dot 2s infinite ease-in-out;
+       }
+   </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+   <!-- Toast Notification Container -->
+   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+   <!-- Main Functional Container (Clean, Direct, No Heavy Header) -->
+   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-5">
+
+       <!-- Compact Top Action Bar & Live Connection Status -->
+       <div class="bg-white rounded-2xl p-4 sm:px-6 sm:py-4 border border-slate-200/80 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+           <!-- Brand & Live Sync Status -->
+           <div class="flex items-start sm:items-center gap-3.5">
+               <div class="w-11 h-11 rounded-2xl bg-[#16365d] text-white flex items-center justify-center shadow-sm shrink-0">
+                   <i data-lucide="qr-code" class="w-5 h-5"></i>
+               </div>
+               <div class="space-y-1">
+                   <div class="flex flex-wrap items-center gap-2">
+                       <h1 class="font-display font-bold text-slate-900 text-lg sm:text-xl tracking-tight">Guest Management Portal</h1>
+                       <!-- Live Connection Status Badge -->
+                       <span id="liveStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+                           <span class="w-2 h-2 rounded-full bg-sky-500 live-dot"></span>
+                           <span>Menghubungkan ke GAS...</span>
+                       </span>
+                   </div>
+                   <p id="liveSubStatus" class="text-xs text-slate-50">
+                       Direktori tamu publik tanpa login • Terkoneksi ke Google Apps Script Web App
+                   </p>
+               </div>
+           </div>
+
+           <!-- Action Controls -->
+           <div class="flex flex-wrap items-center gap-2">
+               <!-- JSON Diagnostic & Paste Import Inspector -->
+               <button onclick="openModal('diagnosticModal')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer" title="Diagnostik Koneksi & Import Manual JSON">
+                   <i data-lucide="database" class="w-3.5 h-3.5 text-[#16365d]"></i>
+                   <span>Diagnostik & Import JSON</span>
+               </button>
+
+               <!-- Apps Script Reference -->
+               <button onclick="openModal('gasCodeModal')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition cursor-pointer" title="Referensi Code.gs Bebas CORS">
+                   <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-[#16365d]"></i>
+                   <span class="hidden sm:inline">Code.gs</span>
+               </button>
+
+               <!-- Refresh Live Data -->
+               <button onclick="fetchLiveGuests(true)" id="btnRefreshLive" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[#16365d] bg-navy-50 hover:bg-navy-100 border border-navy-100 transition cursor-pointer">
+                   <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                   <span>Sinkronkan</span>
+               </button>
+
+               <!-- Admin Gate Button: Add Guest -->
+               <button onclick="handleAddGuestTrigger()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#16365d] hover:bg-[#0f2542] shadow-sm transition cursor-pointer">
+                   <i data-lucide="user-plus" class="w-4 h-4"></i>
+                   <span>Tambah Tamu</span>
+               </button>
+       <!-- Smart Self-Healing Connection Banner (Shown only when browser sandbox/GAS config blocks direct GET) -->
+       <div id="fallbackWarningBanner" class="hidden bg-amber-50/90 border border-amber-200 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs text-amber-950">
+           <div class="flex items-start gap-3">
+               <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                   <i data-lucide="shield-alert" class="w-4 h-4"></i>
+               </div>
+               <div class="space-y-1">
+                   <p id="fallbackWarningTitle" class="font-bold text-amber-950">Mode Hybrid / Local Sync Aktif</p>
+                   <p id="fallbackWarningDetail" class="text-amber-800 leading-relaxed">Browser membatasi pembacaan langsung respons lintas-origin dari Google Apps Script. Tambah Tamu tetap mengirimkan perintah POST (no-cors) ke server GAS Anda.</p>
+               </div>
+           </div>
+           <div class="flex flex-wrap items-center gap-2 shrink-0 self-start lg:self-center">
+               <a href="https://script.google.com/macros/s/AKfycbzvv62gMG-PfsgH3LpzV0G0WcV31sN7egFN73b6PTDpdPPs2K08_hRf80bm9NvDlAQr/exec" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 font-semibold hover:bg-amber-100/60 transition">
+                   <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                   <span>Buka URL /exec</span>
+               </a>
+               <button onclick="openModal('diagnosticModal')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-700 text-white font-semibold hover:bg-amber-800 transition cursor-pointer">
+                   <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                   <span>Paste JSON / Diagnostik</span>
+               </button>
+               <button onclick="fetchLiveGuests(true)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#16365d] text-white font-semibold hover:bg-[#0f2542] transition cursor-pointer">
+                   <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                   <span>Coba Ulang</span>
+               </button>
+           </div>
+       </div>
+
+       <!-- Summary Metric Cards -->
+       <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex items-center justify-between">
+               <div>
+                   <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Total Tamu Live</p>
+                   <p id="metricTotalGuests" class="text-2xl sm:text-3xl font-display font-bold text-slate-900 mt-1">0</p>
+                   <p id="metricTotalPax" class="text-xs text-slate-500 mt-0.5">0 Total Pax</p>
+               </div>
+               <div class="w-11 h-11 rounded-xl bg-navy-50 text-[#16365d] flex items-center justify-center shrink-0">
+                   <i data-lucide="users" class="w-5 h-5"></i>
+               </div>
+           </div>
+
+           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex items-center justify-between">
+               <div>
+                   <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">VIP / VVIP</p>
+                   <p id="metricVipCount" class="text-2xl sm:text-3xl font-display font-bold text-[#16365d] mt-1">0</p>
+                   <p class="text-xs text-slate-500 mt-0.5">Tamu Kehormatan</p>
+               </div>
+               <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                   <i data-lucide="crown" class="w-5 h-5"></i>
+               </div>
+           </div>
+
+           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex items-center justify-between">
+               <div>
+                   <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Hadir / Check-In</p>
+                   <p id="metricCheckedIn" class="text-2xl sm:text-3xl font-display font-bold text-emerald-600 mt-1">0</p>
+                   <p id="metricPendingCheckIn" class="text-xs text-slate-500 mt-0.5">0 Belum Hadir</p>
+               </div>
+               <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                   <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+               </div>
+           </div>
+
+           <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex items-center justify-between">
+               <div>
+                   <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">QR & Slides PNG</p>
+                   <p id="metricAssetsReady" class="text-2xl sm:text-3xl font-display font-bold text-sky-600 mt-1">0</p>
+                   <p class="text-xs text-slate-500 mt-0.5">Siap Kirim WA</p>
+               </div>
+               <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                   <i data-lucide="image" class="w-5 h-5"></i>
+               </div>
+           </div>
+       </section>
+
+       <!-- Search & Dynamic Category / Status Filter Bar -->
+       <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs space-y-3.5">
+           <div class="flex flex-col md:flex-row gap-3">
+               <!-- Search Input -->
+               <div class="relative flex-1">
+                   <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                   <input 
+                       type="text" 
+                       id="searchInput" 
+                       placeholder="Cari ID Tamu, Nama Lengkap, Kategori, Nomor Meja/Kursi, atau No. WhatsApp..." 
+                       class="w-full pl-10 pr-10 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#16365d] focus:ring-2 focus:ring-[#16365d]/15 transition"
+                   >
+                   <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 cursor-pointer">
+                       <i data-lucide="x" class="w-4 h-4"></i>
+                   </button>
+               </div>
+
+               <!-- Status Kehadiran Dropdown Filter -->
+               <div class="sm:w-52 shrink-0">
+                   <select id="statusFilterSelect" onchange="setStatusFilter(this.value)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:bg-white focus:border-[#16365d] transition cursor-pointer">
+                       <option value="ALL">Semua Status</option>
+                       <option value="HADIR">Sudah Hadir / Check-In</option>
+                       <option value="TERKIRIM">Undangan Terkirim / Siap</option>
+                       <option value="BELUM">Belum Hadir / Pending</option>
+                   </select>
+               </div>
+           </div>
+
+           <!-- Dynamic Category Filter Pills (Auto-populated from Live Data) -->
+           <div class="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar" id="dynamicCategoryPills">
+               <!-- Pills generated dynamically -->
+           </div>
+       </section>
+
+       <!-- Guest Directory Table & Mobile Card List -->
+       <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+           <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+               <div class="flex items-center gap-2">
+                   <h2 class="font-display font-bold text-slate-900 text-sm sm:text-base">Daftar Tamu Terdaftar</h2>
+                   <span id="visibleCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-navy-50 text-[#16365d]">0 Tamu</span>
+               </div>
+               <span id="lastSyncTimestamp" class="text-[11px] text-slate-400">Menunggu sinkronisasi...</span>
+           </div>
+
+           <!-- Loading State -->
+           <div id="loadingState" class="py-16 text-center">
+               <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-navy-50 text-[#16365d] mb-3">
+                   <i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i>
+               </div>
+               <p class="text-sm font-semibold text-slate-800">Mengambil Data Real-Time dari Google Apps Script...</p>
+               <p class="text-xs text-slate-500 mt-1">Membaca spreadsheet & memetakan kolom secara otomatis</p>
+           </div>
+
+           <!-- Empty Search Result State -->
+           <div id="emptyState" class="hidden py-14 px-4 text-center">
+               <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 mb-3">
+                   <i data-lucide="search-x" class="w-6 h-6"></i>
+               </div>
+               <h3 class="text-sm font-semibold text-slate-800">Tidak ada tamu yang cocok</h3>
+               <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Coba ubah kata kunci pencarian atau pilih filter kategori lainnya.</p>
+               <button onclick="resetAllFilters()" class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-[#16365d] bg-navy-50 hover:bg-navy-100 transition cursor-pointer">
+                   Reset Semua Filter
+               </button>
+           </div>
+
+           <!-- Desktop Table View -->
+           <div id="desktopTableWrapper" class="hidden md:block overflow-x-auto">
+               <table class="w-full text-left border-collapse">
+                   <thead>
+                       <tr class="bg-slate-50/90 border-b border-slate-200/80 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                           <th class="py-3.5 px-5">ID Tamu</th>
+                           <th class="py-3.5 px-4">Nama Lengkap</th>
+                           <th class="py-3.5 px-4">Kategori</th>
+                           <th class="py-3.5 px-4">Meja / Kursi</th>
+                           <th class="py-3.5 px-4">WhatsApp</th>
+                           <th class="py-3.5 px-4">Status</th>
+                           <th class="py-3.5 px-5 text-right">Aksi Cepat</th>
+                       </tr>
+                   </thead>
+                   <tbody id="guestTableBody" class="divide-y divide-slate-100 text-sm">
+                       <!-- Rows injected via JS -->
+                   </tbody>
+               </table>
+           </div>
+
+           <!-- Mobile Card List View -->
+           <div id="mobileCardList" class="md:hidden divide-y divide-slate-100">
+               <!-- Cards injected via JS -->
+           </div>
+       </section>
+   </main>
+
+   <!-- =====================================================================
+        MODAL 4: RAW JSON DIAGNOSTIC INSPECTOR & MANUAL JSON IMPORT
+   ====================================================================== -->
+   <div id="diagnosticModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop overflow-y-auto">
+       <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+           <div class="bg-[#16365d] px-6 py-4 text-white flex items-center justify-between">
+               <div class="flex items-center gap-2.5">
+                   <i data-lucide="database" class="w-5 h-5"></i>
+                   <div>
+                       <h3 class="font-display font-bold text-base">4-Layer Diagnostik Koneksi & Import JSON</h3>
+                       <p class="text-xs text-slate-200 truncate max-w-md">Analisis penyebab fallback atau tempel output JSON dari tab /exec</p>
+                   </div>
+               </div>
+               <button onclick="closeModal('diagnosticModal')" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer">
+                   <i data-lucide="x" class="w-5 h-5"></i>
+               </button>
+           </div>
+
+           <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+               <!-- Layer Status Cards -->
+               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                   <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                       <span class="text-slate-500 block">Jalur Koneksi Aktif</span>
+                       <span id="diagHttpStatus" class="font-bold text-slate-900 mt-0.5 block">-</span>
+                   </div>
+                   <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                       <span class="text-slate-500 block">Diagnosa Teknis</span>
+                       <span id="diagQueryUsed" class="font-semibold text-[#16365d] mt-0.5 block">-</span>
+                   </div>
+                   <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                       <span class="text-slate-500 block">Data Tamu Aktif</span>
+                       <span id="diagRecordCount" class="font-bold text-emerald-600 mt-0.5 block">0</span>
+                   </div>
+               </div>
+
+               <!-- Troubleshooting Checklist -->
+               <div class="p-4 rounded-xl bg-navy-50/70 border border-navy-100 space-y-2 text-xs text-slate-700">
+                   <p class="font-bold text-[#16365d] flex items-center gap-1.5">
+                       <i data-lucide="info" class="w-4 h-4"></i>
+                       <span>Mengapa bisa terjadi Fallback?</span>
+                   </p>
+                   <ul class="list-disc pl-5 space-y-1 text-slate-600">
+                       <li><strong>Izin Deploy Apps Script:</strong> Pastikan saat Deploy Web App, <em>Who has access</em> diset ke <strong>Anyone (Siapa saja)</strong>, bukan <em>Only myself</em>.</li>
+                       <li><strong>Fungsi <code class="font-mono text-[#16365d]">doGet(e)</code>:</strong> Harus mengembalikan <code class="font-mono text-[#16365d]">ContentService.createTextOutput(JSON.stringify(...)).setMimeType(ContentService.MimeType.JSON)</code>.</li>
+                       <li><strong>Origin Sandbox Iframe:</strong> Preview iframe terkadang memblokir redirect <code class="font-mono">script.googleusercontent.com</code>. Anda dapat menyalin isi JSON dari <a href="https://script.google.com/macros/s/AKfycbzvv62gMG-PfsgH3LpzV0G0WcV31sN7egFN73b6PTDpdPPs2K08_hRf80bm9NvDlAQr/exec" target="_blank" class="text-[#16365d] underline font-semibold">link /exec ini</a> lalu menempelkannya di bawah.</li>
+                   </ul>
+               </div>
+
+               <!-- Manual Paste JSON Import Section -->
+               <div class="space-y-2">
+                   <div class="flex items-center justify-between">
+                       <label for="manualJsonImportInput" class="text-xs font-bold text-slate-800">Import / Tempel JSON dari URL /exec (Opsional):</label>
+                       <button type="button" onclick="resetLocalCacheToDefault()" class="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer">Reset Cache Lokal</button>
+                   </div>
+                   <textarea id="manualJsonImportInput" rows="3" placeholder='Tempel output JSON dari Google Apps Script di sini, contoh: {"status":"success","data":[...]} atau array [...]' class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono text-slate-800 focus:bg-white focus:border-[#16365d] focus:outline-none"></textarea>
+                   <div class="flex justify-end">
+                       <button type="button" onclick="importManualJsonPayload()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-[#16365d] hover:bg-[#0f2542] transition cursor-pointer">
+                           <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                           <span>Terapkan JSON ke Tabel Tamu</span>
+                       </button>
+                   </div>
+               </div>
+
+               <!-- Raw Log Output -->
+               <div>
+                   <div class="flex items-center justify-between mb-1.5">
+                       <span class="text-xs font-semibold text-slate-700">Log Diagnostik & Respons Terakhir:</span>
+                       <button onclick="copyDiagnosticJson()" class="text-xs font-semibold text-[#16365d] hover:underline cursor-pointer">Salin Log</button>
+                   </div>
+                   <pre id="diagRawJsonBlock" class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-[220px] leading-relaxed">Menunggu pemeriksaan...</pre>
+               </div>
+           </div>
+       </div>
+   </div>
+
+   <!-- =====================================================================
+        MODAL 5: REFERENCE CODE.GS (SYNCED WITH LIVE STRUCTURE)
+   ====================================================================== -->
+   <div id="gasCodeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop overflow-y-auto">
+       <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8">
+           <div class="bg-[#16365d] px-6 py-4 text-white flex items-center justify-between">
+               <div class="flex items-center gap-2.5">
+                   <i data-lucide="file-code-2" class="w-5 h-5"></i>
+                   <div>
+                       <h3 class="font-display font-bold text-base">Referensi Code.gs (Sinkron 100% dengan Web App)</h3>
+                       <p class="text-xs text-slate-200">Mendukung GET (default / getGuests / read) & POST (addGuestAndGenerate)</p>
+                   </div>
+               </div>
+               <button onclick="closeModal('gasCodeModal')" class="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer">
+                   <i data-lucide="x" class="w-5 h-5"></i>
+               </button>
+           </div>
+
+           <div class="p-6 space-y-4">
+               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-navy-50 border border-navy-100 p-3.5 rounded-xl text-xs text-[#16365d]">
+                   <span>Pastikan fungsi <code class="font-mono font-bold">generateQR()</code> dan <code class="font-mono font-bold">generateSlidesPngAndWa()</code> sudah ada di proyek Apps Script Anda agar dipanggil otomatis saat <code class="font-mono font-bold">doPost</code> berjalan.</span>
+                   <button onclick="copyGasReferenceCode()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-white bg-[#16365d] hover:bg-[#0f2542] shrink-0 transition cursor-pointer">
+                       <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                       <span>Salin Code.gs</span>
+                   </button>
+               </div>
+
+               <pre id="gasCodeBlock" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto max-h-[360px] leading-relaxed"></pre>
+           </div>
+       </div>
+   </div>
+
+   <!-- =====================================================================
+        JAVASCRIPT LIVE ENGINE
+   ====================================================================== -->
+   <script>
+       // --- 1. LIVE GOOGLE APPS SCRIPT ENDPOINT ---
+       const LIVE_GAS_URL = 'https://script.google.com/macros/s/AKfycbzvv62gMG-PfsgH3LpzV0G0WcV31sN7egFN73b6PTDpdPPs2K08_hRf80bm9NvDlAQr/exec';
+
+       // Realistic Indonesian Event Guest Seed Data (used only in Hybrid/Local mode if GAS GET is blocked)
+       const FALLBACK_GUESTS = [
+           {
+               id: 'GNI-001',
+               name: 'Prof. Dr. Hendra Wijaya, M.Sc.',
+               category: 'VVIP',
+               table: 'Meja Utama 01',
+               pax: 2,
+               whatsapp: '6281234567001',
+               note: 'Dewan Kehormatan',
+               qrUrl: '',
+               slidesPngUrl: '',
+               waLink: '',
+               status: 'Undangan Terkirim'
+           },
+           {
+               id: 'GNI-002',
+               name: 'Ibu Siti Rahmawati Kusuma',
+               category: 'VIP',
+               table: 'Meja VIP-02',
+               pax: 2,
+               whatsapp: '6281234567002',
+               note: 'Kementerian BUMN',
+               qrUrl: '',
+               slidesPngUrl: '',
+               waLink: '',
+               status: 'Hadir'
+           },
+           {
+               id: 'GNI-003',
+               name: 'Bpk. Ahmad Fauzi Pratama, S.T.',
+               category: 'Reguler',
+               table: 'Meja B-05',
+               pax: 1,
+               whatsapp: '6281234567003',
+               note: 'Mitra Strategis',
+               qrUrl: '',
+               slidesPngUrl: '',
+               waLink: '',
+               status: 'Undangan Siap'
+           },
+           {
+               id: 'GNI-004',
+               name: 'dr. Clarissa Putri Nugroho',
+               category: 'Keluarga',
+               table: 'Meja Keluarga A-01',
+               pax: 4,
+               whatsapp: '6281234567004',
+               note: 'Keluarga Inti',
+               qrUrl: '',
+               slidesPngUrl: '',
+               waLink: '',
+               status: 'Hadir'
+           }
+       ];
+
+       // Reference Code.gs aligned with live app (supports JSON, JSONP callback, and POST)
+       const REFERENCE_CODE_GS = `function doGet(e) {
+ const action = (e && e.parameter && e.parameter.action) ? e.parameter.action : 'getGuests';
+ const callback = (e && e.parameter && e.parameter.callback) ? e.parameter.callback : null;
+ const ss = SpreadsheetApp.getActiveSpreadsheet();
+ const sheet = ss.getSheets()[0];
+ const rows = sheet.getDataRange().getValues();
+ 
+ let data = [];
+ if (rows.length > 1) {
+   const headers = rows[0].map(h => String(h).trim());
+   for (let i = 1; i < rows.length; i++) {
+     if (!rows[i][0] && !rows[i][1]) continue;
+     let obj = {};
+     headers.forEach((header, idx) => {
+       obj[header || ('col_' + idx)] = rows[i][idx];
+     });
+     data.push(obj);
+   }
+ }
+
+ const payload = JSON.stringify({
+   status: 'success',
+   action: action,
+   count: data.length,
+   data: data
+ });
+
+ // Mendukung JSONP jika dipanggil dari origin sandbox
+ if (callback) {
+   return ContentService.createTextOutput(callback + '(' + payload + ')')
+     .setMimeType(ContentService.MimeType.JAVASCRIPT);
+ }
+
+ return ContentService.createTextOutput(payload)
+   .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+ try {
+   const payload = JSON.parse(e.postData.contents);
+   
+   if (payload.action === 'login') {
+     const valid = (payload.username === 'admin' && payload.password === 'admin123');
+     return ContentService.createTextOutput(JSON.stringify({
+       status: valid ? 'success' : 'error',
+       message: valid ? 'Login berhasil' : 'Username atau password salah'
+     })).setMimeType(ContentService.MimeType.JSON);
+   }
+
+   if (payload.action === 'addGuestAndGenerate') {
+     const g = payload.guest || payload;
+     const ss = SpreadsheetApp.getActiveSpreadsheet();
+     const sheet = ss.getSheets()[0];
+     
+     sheet.appendRow([
+       g.id,
+       g.name,
+       g.category,
+       g.table,
+       g.pax,
+       g.whatsapp,
+       g.note || '',
+       'Undangan Siap',
+       '',
+       ''
+     ]);
+     
+     const lastRow = sheet.getLastRow();
+     if (typeof generateQR === 'function') generateQR(lastRow);
+     if (typeof generateSlidesPngAndWa === 'function') generateSlidesPngAndWa(lastRow);
+
+     return ContentService.createTextOutput(JSON.stringify({
+       status: 'success',
+       message: 'Tamu berhasil ditambahkan & QR/Slides digenerate',
+       row: last
