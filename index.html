@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Database Tamu Undangan — Daniswara & Mahendra</title>
+  <title>Database Tamu Undangan — Daniswara &amp; Mahendra</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -16,7 +16,7 @@
     .navy-bg { background-color: #16365d; }
     .navy-text { color: #16365d; }
     .navy-hover:hover { background-color: #102846; }
-    .custom-scrollbar::-webkit-scrollbar { height: 7px; width: 7px; }
+    .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
     .custom-scrollbar::-webkit-scrollbar-track { background: #E2E8F0; border-radius: 999px; }
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 999px; }
   </style>
@@ -27,42 +27,42 @@
 
   <!-- Top Header -->
   <header class="navy-bg text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
-          <i data-lucide="users" class="w-6 h-6 text-sky-200"></i>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+          <i data-lucide="users" class="w-5 h-5 text-sky-200"></i>
         </div>
-        <div>
+        <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 id="eventTitle" class="text-lg sm:text-xl font-extrabold tracking-tight">
+            <h1 id="eventTitle" class="text-base sm:text-lg font-extrabold tracking-tight truncate">
               Daniswara 1st &amp; Mahendra 8th Birthday
             </h1>
-            <span id="roleBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-100 border border-sky-300/30">
-              <i data-lucide="eye" class="w-3.5 h-3.5"></i> VIEW ONLY
+            <span id="roleBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-100 border border-sky-300/30 shrink-0">
+              <i data-lucide="eye" class="w-3 h-3"></i> VIEW ONLY
             </span>
           </div>
-          <p id="eventSubtitle" class="text-xs text-slate-300 mt-0.5">
+          <p id="eventSubtitle" class="text-xs text-slate-300 truncate mt-0.5">
             Magnolia Garden Blok i1 No 12 12A Pondok Jaya, Tangerang
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-2 shrink-0">
         <button onclick="loadGuests(true)" title="Muat Ulang Data" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
-          <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
+          <i data-lucide="refresh-cw" id="refreshIcon" class="w-3.5 h-3.5"></i>
           <span>Refresh</span>
         </button>
 
-        <a id="switchRoleBtn" href="?mode=admin" onclick="handleRoleSwitchClick(event)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#16365d] hover:bg-slate-100 text-xs font-bold shadow-sm transition">
-          <i data-lucide="shield-check" class="w-4 h-4"></i>
-          <span id="switchRoleText">Halaman Administrator</span>
+        <a id="switchRoleBtn" href="?mode=admin" onclick="handleRoleSwitchClick(event)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white text-[#16365d] hover:bg-slate-100 text-xs font-bold shadow-sm transition">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span id="switchRoleText">Mode Admin</span>
         </a>
       </div>
     </div>
   </header>
 
   <!-- Main Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
 
     <!-- Admin Banner -->
     <div id="adminBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -72,225 +72,221 @@
         </div>
         <div>
           <p class="text-sm font-bold text-amber-950">Mode Administrator Aktif</p>
-          <p class="text-xs text-amber-800">Tambah tamu baru akan langsung membuat Kartu Undangan PNG &amp; Link WA otomatis. Klik nama tamu untuk melihat detail lengkap.</p>
+          <p class="text-xs text-amber-800">Tambah tamu baru langsung membuat Kartu PNG &amp; Link WA otomatis. Klik nama tamu untuk detail lengkap.</p>
         </div>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg navy-bg navy-hover text-white text-xs font-bold shadow-sm transition">
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg navy-bg navy-hover text-white text-xs font-bold shadow-sm transition">
           <i data-lucide="user-plus" class="w-4 h-4"></i>
-          <span>Tambah Tamu Baru</span>
+          <span>Tambah Tamu</span>
         </button>
         <button onclick="logoutAdmin()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition">
           <i data-lucide="log-out" class="w-4 h-4"></i>
-          <span>Keluar Admin</span>
+          <span>Keluar</span>
         </button>
       </div>
     </div>
 
     <!-- KPI Cards -->
-    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-[11px] font-semibold">
           <span>Total Undangan</span>
-          <i data-lucide="mail" class="w-4 h-4 navy-text"></i>
+          <i data-lucide="mail" class="w-3.5 h-3.5 navy-text"></i>
         </div>
-        <div id="kpiInvitations" class="text-2xl font-extrabold navy-text mt-1">-</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">Keluarga / Grup terdaftar</div>
+        <div id="kpiInvitations" class="text-xl font-extrabold navy-text mt-1">-</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Keluarga / Grup</div>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
-          <span>Total Pax Terdaftar</span>
-          <i data-lucide="users-round" class="w-4 h-4 text-sky-600"></i>
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-[11px] font-semibold">
+          <span>Total Pax</span>
+          <i data-lucide="users-round" class="w-3.5 h-3.5 text-sky-600"></i>
         </div>
-        <div id="kpiTotalPax" class="text-2xl font-extrabold text-slate-900 mt-1">-</div>
-        <div id="kpiPaxBreakdown" class="text-[11px] text-slate-500 mt-0.5">Dws: - | Ank: - | Sst: -</div>
+        <div id="kpiTotalPax" class="text-xl font-extrabold text-slate-900 mt-1">-</div>
+        <div id="kpiPaxBreakdown" class="text-[11px] text-slate-500 mt-0.5">D: - | A: - | S: -</div>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-[11px] font-semibold">
           <span>Sudah Check-in</span>
-          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
         </div>
-        <div id="kpiCheckin" class="text-2xl font-extrabold text-emerald-700 mt-1">-</div>
+        <div id="kpiCheckin" class="text-xl font-extrabold text-emerald-700 mt-1">-</div>
         <div id="kpiCheckinSub" class="text-[11px] text-slate-500 mt-0.5">Undangan hadir</div>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
-          <span>Kuota Souvenir</span>
-          <i data-lucide="gift" class="w-4 h-4 text-indigo-600"></i>
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-[11px] font-semibold">
+          <span>Souvenir</span>
+          <i data-lucide="gift" class="w-3.5 h-3.5 text-indigo-600"></i>
         </div>
-        <div id="kpiSouvenir" class="text-2xl font-extrabold text-indigo-700 mt-1">-</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">Total alokasi souvenir</div>
+        <div id="kpiSouvenir" class="text-xl font-extrabold text-indigo-700 mt-1">-</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Total alokasi</div>
       </div>
 
-      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm col-span-2 lg:col-span-1">
-        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
-          <span>Kuota Hampers</span>
-          <i data-lucide="package" class="w-4 h-4 text-amber-600"></i>
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm col-span-2 sm:col-span-1">
+        <div class="flex items-center justify-between text-slate-500 text-[11px] font-semibold">
+          <span>Hampers</span>
+          <i data-lucide="package" class="w-3.5 h-3.5 text-amber-600"></i>
         </div>
-        <div id="kpiHampers" class="text-2xl font-extrabold text-amber-700 mt-1">-</div>
-        <div class="text-[11px] text-slate-500 mt-0.5">Total alokasi hampers</div>
+        <div id="kpiHampers" class="text-xl font-extrabold text-amber-700 mt-1">-</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">Total alokasi</div>
       </div>
     </section>
 
     <!-- Filter & Search -->
-    <section class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
-      <div class="flex flex-col md:flex-row gap-3">
+    <section class="bg-white rounded-xl border border-slate-200 p-3.5 sm:p-4 shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2.5">
         <div class="relative flex-1">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
           <input
             type="text"
             id="searchInput"
             oninput="applyFilters()"
-            placeholder="Cari Nama Tamu, ID QR, No. Undangan, Kategori, atau Meja..."
+            placeholder="Cari Nama Tamu, No. Undangan, Kategori, Meja, atau ID QR..."
             class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16365d]"
           />
         </div>
 
-        <div class="flex flex-wrap sm:flex-nowrap gap-2">
-          <select id="categoryFilter" onchange="applyFilters()" class="px-3 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#16365d]">
+        <div class="flex items-center gap-2">
+          <select id="categoryFilter" onchange="applyFilters()" class="flex-1 sm:flex-none px-3 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#16365d]">
             <option value="">Semua Kategori</option>
           </select>
 
-          <select id="statusFilter" onchange="applyFilters()" class="px-3 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#16365d]">
+          <select id="statusFilter" onchange="applyFilters()" class="flex-1 sm:flex-none px-3 py-2.5 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#16365d]">
             <option value="">Semua Status</option>
-            <option value="sudah">Sudah Check-in</option>
-            <option value="belum">Belum Check-in</option>
+            <option value="sudah">Sudah Hadir</option>
+            <option value="belum">Belum Hadir</option>
           </select>
 
-          <button onclick="exportCsv()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
+          <button onclick="exportCsv()" title="Unduh CSV" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 transition shrink-0">
             <i data-lucide="download" class="w-4 h-4"></i>
-            <span>CSV</span>
+            <span class="hidden sm:inline">CSV</span>
           </button>
         </div>
       </div>
 
-      <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+      <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 pt-1 border-t border-slate-100">
         <div>
-          Menampilkan <span id="filteredCount" class="font-bold text-slate-800">0</span> dari <span id="totalCount" class="font-bold text-slate-800">0</span> tamu
-          <span class="hidden sm:inline text-slate-400">• Klik nama tamu untuk detail lengkap</span>
+          <span id="filteredCount" class="font-bold text-slate-800">0</span> dari <span id="totalCount" class="font-bold text-slate-800">0</span> tamu
+          <span class="text-slate-400">• Ketuk nama tamu untuk lihat kartu PNG &amp; detail</span>
         </div>
-        <div id="lastSyncText">Memuat data...</div>
+        <div id="lastSyncText" class="text-right">Memuat...</div>
       </div>
     </section>
 
-    <!-- Ringkas & Bersih Guest Table -->
+    <!-- Tabel Rapi Tanpa Geser Samping -->
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="navy-bg text-white text-xs uppercase tracking-wider">
-              <th class="py-3.5 px-3.5 font-bold">No. Und</th>
-              <th class="py-3.5 px-4 font-bold">Nama Tamu</th>
-              <th class="py-3.5 px-3 font-bold">Kategori</th>
-              <th class="py-3.5 px-3 font-bold">Meja</th>
-              <th class="py-3.5 px-3 font-bold text-center">Total Pax</th>
-              <th class="py-3.5 px-3 font-bold text-center">Status Hadir</th>
-              <th class="py-3.5 px-3.5 font-bold text-center">Kartu PNG</th>
-              <th id="adminActionHeader" class="hidden py-3.5 px-4 font-bold text-center">Aksi Admin</th>
-            </tr>
-          </thead>
-          <tbody id="guestTableBody" class="divide-y divide-slate-200 text-sm">
-            <tr>
-              <td colspan="8" class="py-12 text-center text-slate-500">
-                <div class="inline-flex items-center gap-2 font-medium">
-                  <i data-lucide="loader-2" class="w-5 h-5 animate-spin navy-text"></i>
-                  <span>Mengambil database tamu undangan...</span>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <table class="w-full text-left border-collapse table-fixed">
+        <thead>
+          <tr class="navy-bg text-white text-[11px] sm:text-xs uppercase tracking-wider">
+            <th class="py-3 px-2.5 sm:px-4 font-bold w-14 sm:w-20 text-center">No.</th>
+            <th class="py-3 px-2 sm:px-4 font-bold">Nama &amp; Info Tamu</th>
+            <th class="py-3 px-2 sm:px-4 font-bold w-24 sm:w-32 text-center">Status</th>
+            <th id="adminActionHeader" class="hidden py-3 px-2 sm:px-4 font-bold w-20 sm:w-24 text-center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="guestTableBody" class="divide-y divide-slate-200 text-sm">
+          <tr>
+            <td colspan="4" class="py-12 text-center text-slate-500">
+              <div class="inline-flex items-center gap-2 font-medium text-xs sm:text-sm">
+                <i data-lucide="loader-2" class="w-5 h-5 animate-spin navy-text"></i>
+                <span>Mengambil database tamu undangan...</span>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </section>
   </main>
 
   <footer class="bg-white border-t border-slate-200 py-4 mt-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <div>Sistem Manajemen Database Tamu Undangan</div>
       <div class="flex items-center gap-3">
-        <a href="?mode=view" class="hover:underline font-medium text-slate-600">Link View Only (<code class="bg-slate-100 px-1 rounded">?mode=view</code>)</a>
+        <a href="?mode=view" class="hover:underline font-medium text-slate-600">View Only (<code class="bg-slate-100 px-1 rounded">?mode=view</code>)</a>
         <span>•</span>
-        <a href="?mode=admin" class="hover:underline font-medium navy-text">Link Administrator (<code class="bg-slate-100 px-1 rounded">?mode=admin</code>)</a>
+        <a href="?mode=admin" class="hover:underline font-medium navy-text">Administrator (<code class="bg-slate-100 px-1 rounded">?mode=admin</code>)</a>
       </div>
     </div>
   </footer>
 
   <!-- MODAL DETAIL LENGKAP TAMU (SAAT NAMA TAMU DIKLIK) -->
   <div id="guestDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeDetailModal()">
-    <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
-      <div class="navy-bg text-white px-6 py-4 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
+      <div class="navy-bg text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
           <i data-lucide="id-card" class="w-5 h-5 text-sky-200 shrink-0"></i>
-          <h2 id="detailTitle" class="font-bold text-base truncate">Detail Tamu Undangan</h2>
+          <h2 id="detailTitle" class="font-bold text-sm sm:text-base truncate">Detail Tamu Undangan</h2>
         </div>
         <button onclick="closeDetailModal()" class="text-white/70 hover:text-white shrink-0">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="p-6 space-y-5 overflow-y-auto custom-scrollbar">
-        <div class="flex flex-col sm:flex-row items-center gap-5 bg-slate-50 border border-slate-200 rounded-xl p-4">
-          <div class="bg-white p-2.5 rounded-xl border border-slate-200 shrink-0 text-center">
-            <img id="detailQrImg" src="" alt="QR Tamu" class="w-32 h-32 object-contain mx-auto" />
+      <div class="p-5 space-y-4 overflow-y-auto custom-scrollbar">
+        <div class="flex flex-col sm:flex-row items-center gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="bg-white p-2 rounded-xl border border-slate-200 shrink-0 text-center">
+            <img id="detailQrImg" src="" alt="QR Tamu" class="w-28 h-28 object-contain mx-auto" />
             <div id="detailIdQr" class="font-mono text-[11px] font-bold navy-text mt-1"></div>
           </div>
-          <div class="flex-1 text-center sm:text-left space-y-1.5">
-            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+          <div class="flex-1 text-center sm:text-left space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
               <span id="detailInvBadge" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-[#16365d] text-white"></span>
               <span id="detailCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-sky-100 text-sky-900"></span>
               <span id="detailStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded"></span>
             </div>
-            <h3 id="detailName" class="text-xl font-extrabold text-slate-900"></h3>
-            <p class="text-xs text-slate-600">
-              <span class="font-semibold">No. Meja:</span> <span id="detailTableNo">-</span> &nbsp;|&nbsp;
-              <span class="font-semibold">No. Telepon:</span> <span id="detailPhone" class="font-mono">-</span>
-            </p>
+            <h3 id="detailName" class="text-lg font-extrabold text-slate-900 break-words"></h3>
+            <div class="text-xs text-slate-600 space-y-0.5">
+              <div><span class="font-semibold">Nomor Meja:</span> <span id="detailTableNo" class="font-bold text-slate-800">-</span></div>
+              <div><span class="font-semibold">No. Telepon:</span> <span id="detailPhone" class="font-mono">-</span></div>
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5 text-center">
-          <div class="p-3 rounded-xl border border-slate-200 bg-white">
-            <div class="text-[11px] font-semibold text-slate-500">Dewasa</div>
-            <div id="detailAdults" class="text-lg font-extrabold text-slate-900 mt-0.5">0</div>
+        <!-- Rincian Pax & Souvenir -->
+        <div class="grid grid-cols-5 gap-2 text-center">
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-white">
+            <div class="text-[10px] font-semibold text-slate-500">Dewasa</div>
+            <div id="detailAdults" class="text-base font-extrabold text-slate-900 mt-0.5">0</div>
           </div>
-          <div class="p-3 rounded-xl border border-slate-200 bg-white">
-            <div class="text-[11px] font-semibold text-slate-500">Anak</div>
-            <div id="detailChildren" class="text-lg font-extrabold text-amber-700 mt-0.5">0</div>
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-white">
+            <div class="text-[10px] font-semibold text-slate-500">Anak</div>
+            <div id="detailChildren" class="text-base font-extrabold text-amber-700 mt-0.5">0</div>
           </div>
-          <div class="p-3 rounded-xl border border-slate-200 bg-white">
-            <div class="text-[11px] font-semibold text-slate-500">Suster</div>
-            <div id="detailNannies" class="text-lg font-extrabold text-purple-700 mt-0.5">0</div>
+          <div class="p-2.5 rounded-xl border border-slate-200 bg-white">
+            <div class="text-[10px] font-semibold text-slate-500">Suster</div>
+            <div id="detailNannies" class="text-base font-extrabold text-purple-700 mt-0.5">0</div>
           </div>
-          <div class="p-3 rounded-xl border border-indigo-200 bg-indigo-50/50">
-            <div class="text-[11px] font-semibold text-indigo-700">Souvenir</div>
-            <div id="detailSouvenir" class="text-lg font-extrabold text-indigo-800 mt-0.5">0</div>
+          <div class="p-2.5 rounded-xl border border-indigo-200 bg-indigo-50/50">
+            <div class="text-[10px] font-semibold text-indigo-700">Souvenir</div>
+            <div id="detailSouvenir" class="text-base font-extrabold text-indigo-800 mt-0.5">0</div>
           </div>
-          <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/50">
-            <div class="text-[11px] font-semibold text-amber-700">Hampers</div>
-            <div id="detailHampers" class="text-lg font-extrabold text-amber-800 mt-0.5">0</div>
-          </div>
-        </div>
-
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
-          <div class="font-bold navy-text uppercase tracking-wider text-[11px]">Riwayat Registrasi &amp; Penukaran</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-700">
-            <div><span class="font-semibold">Waktu Check-in:</span> <span id="detailCheckinTime">-</span></div>
-            <div><span class="font-semibold">Petugas Check-in:</span> <span id="detailCheckinOp">-</span></div>
-            <div><span class="font-semibold">Waktu Tukar Souvenir:</span> <span id="detailSouvTime">-</span></div>
-            <div><span class="font-semibold">Petugas Souvenir:</span> <span id="detailSouvOp">-</span></div>
+          <div class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/50">
+            <div class="text-[10px] font-semibold text-amber-700">Hampers</div>
+            <div id="detailHampers" class="text-base font-extrabold text-amber-800 mt-0.5">0</div>
           </div>
         </div>
 
-        <!-- Aksi Kartu PNG & WhatsApp -->
-        <div class="flex flex-wrap items-center gap-2.5 pt-1">
-          <a id="detailPngBtn" href="#" target="_blank" rel="noopener" class="hidden flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl navy-bg navy-hover text-white text-xs font-bold shadow-sm transition">
+        <!-- Riwayat Kehadiran -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5 text-xs">
+          <div class="font-bold navy-text uppercase tracking-wider text-[10px]">Riwayat Check-in &amp; Penukaran Souvenir</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-700">
+            <div><span class="font-semibold">Check-in:</span> <span id="detailCheckinTime">-</span></div>
+            <div><span class="font-semibold">Petugas:</span> <span id="detailCheckinOp">-</span></div>
+            <div><span class="font-semibold">Tukar Souv:</span> <span id="detailSouvTime">-</span></div>
+            <div><span class="font-semibold">Petugas Souv:</span> <span id="detailSouvOp">-</span></div>
+          </div>
+        </div>
+
+        <!-- Tombol Kartu Undangan PNG, Kirim WA, Edit -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
+          <a id="detailPngBtn" href="#" target="_blank" rel="noopener" class="hidden flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl navy-bg navy-hover text-white text-xs font-bold shadow-sm transition">
             <i data-lucide="image" class="w-4 h-4"></i>
             <span>Buka Kartu Undangan PNG</span>
           </a>
-          <span id="detailPngMissing" class="hidden flex-1 min-w-[180px] text-center px-3 py-2.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-semibold">
+          <span id="detailPngMissing" class="hidden flex-1 text-center px-3 py-2.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-semibold">
             Kartu PNG belum tersedia
           </span>
 
@@ -301,7 +297,7 @@
 
           <button id="detailEditBtn" onclick="editFromDetailModal()" class="hidden inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold transition">
             <i data-lucide="pencil" class="w-4 h-4"></i>
-            <span>Edit Data</span>
+            <span>Edit</span>
           </button>
         </div>
       </div>
@@ -311,23 +307,23 @@
   <!-- MODAL HASIL TAMBAH TAMU BARU (LANGSUNG BUKA KARTU PNG & WA) -->
   <div id="newGuestCardModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div class="bg-emerald-700 text-white px-6 py-4 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
+      <div class="bg-emerald-700 text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
           <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-200"></i>
-          <h2 class="font-bold text-base">Tamu Baru &amp; Kartu Undangan Siap</h2>
+          <h2 class="font-bold text-sm sm:text-base">Tamu Baru &amp; Kartu Undangan Siap</h2>
         </div>
         <button onclick="closeNewGuestCardModal()" class="text-white/80 hover:text-white">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <div class="p-6 space-y-4">
+      <div class="p-5 space-y-4">
         <p id="newCardDesc" class="text-xs text-slate-600 leading-relaxed"></p>
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1 text-xs">
           <div><span class="font-bold text-slate-700">Nama:</span> <span id="newCardName" class="font-extrabold text-slate-900"></span></div>
           <div><span class="font-bold text-slate-700">ID QR:</span> <span id="newCardId" class="font-mono font-bold navy-text"></span></div>
           <div><span class="font-bold text-slate-700">No. Undangan:</span> <span id="newCardInv" class="font-mono font-bold"></span></div>
         </div>
-        <div class="flex flex-col gap-2.5">
+        <div class="flex flex-col gap-2">
           <a id="newCardPngLink" href="#" target="_blank" rel="noopener" class="hidden w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl navy-bg navy-hover text-white text-xs font-extrabold shadow-sm transition">
             <i data-lucide="external-link" class="w-4 h-4"></i>
             <span>Buka Kartu Undangan PNG</span>
@@ -338,7 +334,7 @@
           </a>
           <p id="newCardWarning" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5"></p>
         </div>
-        <div class="pt-2 text-right">
+        <div class="pt-1 text-right">
           <button onclick="closeNewGuestCardModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
             Selesai
           </button>
@@ -350,8 +346,8 @@
   <!-- MODAL LOGIN ADMINISTRATOR -->
   <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
-      <div class="navy-bg text-white px-6 py-4 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
+      <div class="navy-bg text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
           <i data-lucide="lock" class="w-5 h-5 text-sky-200"></i>
           <h2 class="font-bold text-base">Autentikasi Administrator</h2>
         </div>
@@ -359,7 +355,7 @@
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <form onsubmit="submitAdminLogin(event)" class="p-6 space-y-4">
+      <form onsubmit="submitAdminLogin(event)" class="p-5 space-y-4">
         <p class="text-xs text-slate-600 leading-relaxed">
           Masukkan password administrator untuk mengaktifkan mode tambah, edit, dan hapus tamu undangan.
         </p>
@@ -390,8 +386,8 @@
   <!-- MODAL TAMBAH / EDIT TAMU -->
   <div id="guestFormModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
-      <div class="navy-bg text-white px-6 py-4 flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2.5">
+      <div class="navy-bg text-white px-5 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2">
           <i data-lucide="user-cog" class="w-5 h-5 text-sky-200"></i>
           <h2 id="guestModalTitle" class="font-bold text-base">Tambah Tamu Undangan</h2>
         </div>
@@ -400,7 +396,7 @@
         </button>
       </div>
 
-      <form onsubmit="submitGuestForm(event)" class="p-6 space-y-4 overflow-y-auto custom-scrollbar">
+      <form onsubmit="submitGuestForm(event)" class="p-5 space-y-4 overflow-y-auto custom-scrollbar">
         <input type="hidden" id="formMode" value="add" />
         <input type="hidden" id="formOriginalId" value="" />
 
@@ -445,26 +441,26 @@
 
         <div class="border-t border-slate-200 pt-3">
           <p class="text-xs font-bold navy-text mb-2">Jumlah Kehadiran &amp; Kuota Souvenir</p>
-          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dewasa</label>
-              <input type="number" id="fieldAdults" min="0" value="2" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg text-center font-bold" />
+              <input type="number" id="fieldAdults" min="0" value="2" class="w-full px-2 py-2 text-sm border border-slate-300 rounded-lg text-center font-bold" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Anak</label>
-              <input type="number" id="fieldChildren" min="0" value="0" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg text-center font-bold" />
+              <input type="number" id="fieldChildren" min="0" value="0" class="w-full px-2 py-2 text-sm border border-slate-300 rounded-lg text-center font-bold" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-1">Suster</label>
-              <input type="number" id="fieldNannies" min="0" value="0" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg text-center font-bold" />
+              <input type="number" id="fieldNannies" min="0" value="0" class="w-full px-2 py-2 text-sm border border-slate-300 rounded-lg text-center font-bold" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-indigo-700 mb-1">Souvenir</label>
-              <input type="number" id="fieldSouvenir" min="0" value="1" class="w-full px-2.5 py-2 text-sm border border-indigo-200 bg-indigo-50/40 rounded-lg text-center font-bold" />
+              <input type="number" id="fieldSouvenir" min="0" value="1" class="w-full px-2 py-2 text-sm border border-indigo-200 bg-indigo-50/40 rounded-lg text-center font-bold" />
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-amber-700 mb-1">Hampers</label>
-              <input type="number" id="fieldHampers" min="0" value="0" class="w-full px-2.5 py-2 text-sm border border-amber-200 bg-amber-50/40 rounded-lg text-center font-bold" />
+              <input type="number" id="fieldHampers" min="0" value="0" class="w-full px-2 py-2 text-sm border border-amber-200 bg-amber-50/40 rounded-lg text-center font-bold" />
             </div>
           </div>
         </div>
@@ -625,17 +621,17 @@
       const adminActionHeader = document.getElementById('adminActionHeader');
 
       if (isAdminMode) {
-        roleBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950';
-        roleBadge.innerHTML = '<i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ADMINISTRATOR';
+        roleBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950 shrink-0';
+        roleBadge.innerHTML = '<i data-lucide="shield-check" class="w-3 h-3"></i> ADMIN';
         switchRoleBtn.href = '?mode=view';
-        switchRoleText.textContent = 'Ke Halaman View Only';
+        switchRoleText.textContent = 'View Only';
         adminBanner.classList.remove('hidden');
         adminActionHeader.classList.remove('hidden');
       } else {
-        roleBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-100 border border-sky-300/30';
-        roleBadge.innerHTML = '<i data-lucide="eye" class="w-3.5 h-3.5"></i> VIEW ONLY';
+        roleBadge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-100 border border-sky-300/30 shrink-0';
+        roleBadge.innerHTML = '<i data-lucide="eye" class="w-3 h-3"></i> VIEW ONLY';
         switchRoleBtn.href = '?mode=admin';
-        switchRoleText.textContent = 'Halaman Administrator';
+        switchRoleText.textContent = 'Mode Admin';
         adminBanner.classList.add('hidden');
         adminActionHeader.classList.add('hidden');
       }
@@ -718,7 +714,7 @@
     }
 
     // =========================================================================
-    // LOAD DATA & RENDER TABEL RINGKAS
+    // LOAD DATA & RENDER TABEL RAPI (TANPA GESER SAMPING)
     // =========================================================================
     async function loadGuests(notify = false) {
       const icon = document.getElementById('refreshIcon');
@@ -738,13 +734,13 @@
         updateKpiCards();
         applyFilters();
 
-        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        document.getElementById('lastSyncText').textContent = 'Sinkron terakhir: ' + nowStr;
+        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('lastSyncText').textContent = 'Update: ' + nowStr;
         if (notify) showToast('Database tamu diperbarui.', 'success');
       } catch (err) {
         document.getElementById('guestTableBody').innerHTML = `
           <tr>
-            <td colspan="8" class="py-10 text-center text-red-600 font-semibold">
+            <td colspan="4" class="py-10 text-center text-red-600 font-semibold text-xs sm:text-sm px-4">
               Gagal memuat data: ${escapeHtml(err.message)}
             </td>
           </tr>
@@ -773,10 +769,10 @@
       const totalPax = totalAdults + totalChildren + totalNannies;
       document.getElementById('kpiInvitations').textContent = totalInv.toLocaleString('id-ID');
       document.getElementById('kpiTotalPax').textContent = totalPax.toLocaleString('id-ID');
-      document.getElementById('kpiPaxBreakdown').textContent = `Dws: ${totalAdults} | Ank: ${totalChildren} | Sst: ${totalNannies}`;
+      document.getElementById('kpiPaxBreakdown').textContent = `D: ${totalAdults} | A: ${totalChildren} | S: ${totalNannies}`;
       document.getElementById('kpiCheckin').textContent = `${checkedInCount} / ${totalInv}`;
       const pct = totalInv > 0 ? Math.round((checkedInCount / totalInv) * 100) : 0;
-      document.getElementById('kpiCheckinSub').textContent = `${pct}% undangan telah hadir`;
+      document.getElementById('kpiCheckinSub').textContent = `${pct}% hadir`;
       document.getElementById('kpiSouvenir').textContent = totalSouv.toLocaleString('id-ID');
       document.getElementById('kpiHampers').textContent = totalHamp.toLocaleString('id-ID');
     }
@@ -814,12 +810,12 @@
 
     function renderTable() {
       const tbody = document.getElementById('guestTableBody');
-      const colSpan = isAdminMode ? 8 : 7;
+      const colSpan = isAdminMode ? 4 : 3;
 
       if (filteredGuests.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="${colSpan}" class="py-12 text-center text-slate-500 font-medium">
+            <td colspan="${colSpan}" class="py-12 text-center text-slate-500 font-medium text-xs sm:text-sm">
               Tidak ada data tamu undangan yang sesuai dengan filter.
             </td>
           </tr>
@@ -832,28 +828,37 @@
         const totalPax = Number(g.adults || 0) + Number(g.children || 0) + Number(g.nannies || 0);
 
         const statusBadge = isCheckedIn
-          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+          ? `<span class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-100 text-emerald-800">
                <i data-lucide="check" class="w-3.5 h-3.5"></i> Hadir
              </span>`
-          : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+          : `<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-500">
                Belum
              </span>`;
 
-        const pngBtn = g.pngUrl
-          ? `<a href="${escapeHtml(g.pngUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition">
-               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-               <span>Buka PNG</span>
-             </a>`
-          : `<span class="text-xs text-slate-400 font-medium">-</span>`;
+        const categoryChip = g.category
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-900 border border-sky-200">${escapeHtml(g.category)}</span>`
+          : '';
+
+        const tableChip = g.tableNo
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">Meja ${escapeHtml(g.tableNo)}</span>`
+          : '';
+
+        const paxChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-800">${totalPax} Pax</span>`;
+
+        const pngIndicator = g.pngUrl
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+               <i data-lucide="image" class="w-3 h-3"></i> PNG Siap
+             </span>`
+          : '';
 
         const adminCell = isAdminMode
-          ? `<td class="py-3 px-4 text-center whitespace-nowrap">
-               <div class="inline-flex items-center gap-1.5">
+          ? `<td class="py-3.5 px-2 sm:px-3 text-center align-middle">
+               <div class="inline-flex items-center justify-center gap-1">
                  <button onclick="openEditModal('${escapeHtml(g.id)}')" title="Edit Data Tamu" class="p-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition">
-                   <i data-lucide="pencil" class="w-4 h-4"></i>
+                   <i data-lucide="pencil" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                  </button>
                  <button onclick="confirmDeleteGuest('${escapeHtml(g.id)}', '${escapeHtml(g.name)}')" title="Hapus Tamu" class="p-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
-                   <i data-lucide="trash-2" class="w-4 h-4"></i>
+                   <i data-lucide="trash-2" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                  </button>
                </div>
              </td>`
@@ -861,23 +866,27 @@
 
         return `
           <tr class="hover:bg-slate-50/90 transition">
-            <td class="py-3 px-3.5 font-mono font-bold text-slate-700 whitespace-nowrap">${escapeHtml(g.invitationNumber || '-')}</td>
-            <td class="py-3 px-4">
-              <button type="button" onclick="openDetailModal('${escapeHtml(g.id)}')" class="text-left group inline-flex items-center gap-1.5 font-extrabold text-slate-900 hover:text-[#16365d] underline decoration-slate-300 group-hover:decoration-[#16365d] underline-offset-4 transition">
-                <span>${escapeHtml(g.name)}</span>
-                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#16365d]"></i>
+            <td class="py-3.5 px-2.5 sm:px-4 font-mono text-xs sm:text-sm font-extrabold text-slate-600 text-center align-top pt-4">
+              ${escapeHtml(g.invitationNumber || '-')}
+            </td>
+            <td class="py-3.5 px-2 sm:px-4 align-top">
+              <button type="button" onclick="openDetailModal('${escapeHtml(g.id)}')" class="text-left group block w-full">
+                <div class="inline-flex items-center gap-1 font-extrabold text-sm sm:text-[15px] text-slate-900 group-hover:text-[#16365d] transition leading-snug break-words">
+                  <span>${escapeHtml(g.name)}</span>
+                  <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-[#16365d] group-hover:translate-x-0.5 transition shrink-0"></i>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  ${categoryChip}
+                  ${tableChip}
+                  ${paxChip}
+                  ${pngIndicator}
+                  <span class="font-mono text-[10px] text-slate-400">${escapeHtml(g.id || '')}</span>
+                </div>
               </button>
-              <div class="font-mono text-[11px] text-slate-400">${escapeHtml(g.id || '')}</div>
             </td>
-            <td class="py-3 px-3 whitespace-nowrap">
-              <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                ${escapeHtml(g.category || '-')}
-              </span>
+            <td class="py-3.5 px-2 sm:px-4 text-center align-middle">
+              ${statusBadge}
             </td>
-            <td class="py-3 px-3 font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(g.tableNo || '-')}</td>
-            <td class="py-3 px-3 text-center font-bold text-slate-800 whitespace-nowrap">${totalPax} pax</td>
-            <td class="py-3 px-3 text-center whitespace-nowrap">${statusBadge}</td>
-            <td class="py-3 px-3.5 text-center whitespace-nowrap">${pngBtn}</td>
             ${adminCell}
           </tr>
         `;
@@ -895,7 +904,7 @@
       activeDetailGuestId = g.id;
 
       const isCheckedIn = Boolean(g.checkinStatus === 'Sudah' || g.checkinTime);
-      document.getElementById('detailTitle').textContent = 'Detail Tamu • ' + (g.invitationNumber || g.id);
+      document.getElementById('detailTitle').textContent = 'Detail Tamu • No. ' + (g.invitationNumber || '-');
       document.getElementById('detailQrImg').src = g.qrUrl || ('https://quickchart.io/qr?text=' + encodeURIComponent(g.id) + '&size=220&margin=2');
       document.getElementById('detailIdQr').textContent = g.id || '-';
       document.getElementById('detailInvBadge').textContent = 'No. ' + (g.invitationNumber || '-');
