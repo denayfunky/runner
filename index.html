@@ -1,436 +1,980 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Database Tamu Undangan</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Database Tamu Undangan — Daniswara & Mahendra</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { background-color: #f4f7fa; font-family: 'Segoe UI', system-ui, sans-serif; }
-    .navbar-brand { font-weight: 700; letter-spacing: 0.3px; }
-    .nav-pills .nav-link { font-weight: 600; color: #475569; }
-    .nav-pills .nav-link.active { background-color: #16365d; color: #fff; }
-    .table th { background-color: #16365d; color: #fff; font-size: 0.85rem; white-space: nowrap; }
-    .table td { font-size: 0.88rem; vertical-align: middle; }
-    .badge-sudah { background-color: #dcfce7; color: #166534; }
-    .badge-belum { background-color: #f1f5f9; color: #475569; }
-    .card { border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-radius: 12px; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F4F7FB;
+      color: #0F294A;
+    }
+    .navy-bg { background-color: #16365d; }
+    .navy-text { color: #16365d; }
+    .navy-border { border-color: #16365d; }
+    .navy-hover:hover { background-color: #102846; }
+    .custom-scrollbar::-webkit-scrollbar { height: 7px; width: 7px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #E2E8F0; border-radius: 999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 999px; }
   </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-<nav class="navbar navbar-dark mb-4" style="background-color: #16365d;">
-  <div class="container-fluid px-4">
-    <span class="navbar-brand"><i class="bi bi-people-fill me-2"></i>Database Tamu Undangan</span>
-    <span class="text-white-50 small" id="modeBadge">Mode: View Only</span>
-  </div>
-</nav>
+  <!-- Hidden Iframe Bridge untuk Komunikasi Aman dengan Google Apps Script -->
+  <iframe id="gasBridgeFrame" style="display:none;" title="GAS API Bridge"></iframe>
 
-<div class="container-fluid px-4">
-  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-    <ul class="nav nav-pills bg-white p-1 rounded shadow-sm" id="pageTabs">
-      <li class="nav-item">
-        <button class="nav-link active" id="tab-view" onclick="switchPage('view')">
-          <i class="bi bi-eye me-1"></i> Halaman View Only
+  <!-- Top Header -->
+  <header class="navy-bg text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+          <i data-lucide="users" class="w-6 h-6 text-sky-200"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 id="eventTitle" class="text-lg sm:text-xl font-extrabold tracking-tight">
+              Daniswara 1st &amp; Mahendra 8th Birthday
+            </h1>
+            <span id="roleBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-100 border border-sky-300/30">
+              <i data-lucide="eye" class="w-3.5 h-3.5"></i> VIEW ONLY
+            </span>
+          </div>
+          <p id="eventSubtitle" class="text-xs text-slate-300 mt-0.5">
+            Magnolia Garden Blok i1 No 12 12A Pondok Jaya, Tangerang
+          </p>
+        </div>
+      </div>
+
+      <!-- Role Trigger Links & Refresh -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="loadGuests(true)" title="Muat Ulang Data" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
+          <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
+          <span>Refresh</span>
         </button>
-      </li>
-      <li class="nav-item">
-        <button class="nav-link" id="tab-admin" onclick="switchPage('admin')">
-          <i class="bi bi-shield-lock me-1"></i> Halaman Administrator
+
+        <a id="switchRoleBtn" href="?mode=admin" onclick="handleRoleSwitchClick(event)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white text-[#16365d] hover:bg-slate-100 text-xs font-bold shadow-sm transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span id="switchRoleText">Halaman Administrator</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Banner Mode & Trigger Info -->
+    <div id="adminBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="p-2 rounded-lg bg-amber-100 text-amber-800 shrink-0">
+          <i data-lucide="key-round" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <p class="text-sm font-bold text-amber-950">Mode Administrator Aktif</p>
+          <p class="text-xs text-amber-800">Anda memiliki akses penuh untuk menambah, mengubah, dan menghapus data tamu undangan langsung di Google Spreadsheet.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg navy-bg navy-hover text-white text-xs font-bold shadow-sm transition">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>Tambah Tamu Baru</span>
         </button>
-      </li>
-    </ul>
-
-    <div class="d-flex gap-2">
-      <input type="text" id="searchInput" class="form-control" placeholder="Cari nama, kategori, meja, ID QR..." onkeyup="renderTable()" style="min-width: 260px;">
-      <button class="btn btn-outline-secondary" onclick="loadData()" title="Refresh Data">
-        <i class="bi bi-arrow-clockwise"></i>
-      </button>
+        <button onclick="logoutAdmin()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-semibold transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Keluar Admin</span>
+        </button>
+      </div>
     </div>
-  </div>
 
-  <div id="adminToolbar" class="alert alert-primary d-none justify-content-between align-items-center shadow-sm">
-    <div>
-      <i class="bi bi-unlock-fill me-2"></i><strong>Akses Administrator Aktif.</strong> Anda dapat menambah tamu baru atau mengedit data langsung ke Spreadsheet.
-    </div>
-    <div class="d-flex gap-2">
-      <button class="btn btn-success btn-sm fw-bold" onclick="openGuestModal()">
-        <i class="bi bi-plus-circle me-1"></i> Tambah Tamu Baru
-      </button>
-      <button class="btn btn-outline-danger btn-sm" onclick="logoutAdmin()">Keluar Admin</button>
-    </div>
-  </div>
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+          <span>Total Undangan</span>
+          <i data-lucide="mail" class="w-4 h-4 navy-text"></i>
+        </div>
+        <div id="kpiInvitations" class="text-2xl font-extrabold navy-text mt-1">-</div>
+        <div id="kpiInvSub" class="text-[11px] text-slate-500 mt-0.5">Keluarga / Grup terdaftar</div>
+      </div>
 
-  <div class="card">
-    <div class="card-body p-0">
-      <div class="table-responsive">
-        <table class="table table-hover mb-0">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+          <span>Total Pax Terdaftar</span>
+          <i data-lucide="users-round" class="w-4 h-4 text-sky-600"></i>
+        </div>
+        <div id="kpiTotalPax" class="text-2xl font-extrabold text-slate-900 mt-1">-</div>
+        <div id="kpiPaxBreakdown" class="text-[11px] text-slate-500 mt-0.5">Dws: - | Ank: - | Sst: -</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+          <span>Sudah Check-in</span>
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+        </div>
+        <div id="kpiCheckin" class="text-2xl font-extrabold text-emerald-700 mt-1">-</div>
+        <div id="kpiCheckinSub" class="text-[11px] text-slate-500 mt-0.5">Undangan hadir</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+          <span>Kuota Souvenir</span>
+          <i data-lucide="gift" class="w-4 h-4 text-indigo-600"></i>
+        </div>
+        <div id="kpiSouvenir" class="text-2xl font-extrabold text-indigo-700 mt-1">-</div>
+        <div id="kpiSouvenirSub" class="text-[11px] text-slate-500 mt-0.5">Total alokasi souvenir</div>
+      </div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm col-span-2 lg:col-span-1">
+        <div class="flex items-center justify-between text-slate-500 text-xs font-semibold">
+          <span>Kuota Hampers</span>
+          <i data-lucide="package" class="w-4 h-4 text-amber-600"></i>
+        </div>
+        <div id="kpiHampers" class="text-2xl font-extrabold text-amber-700 mt-1">-</div>
+        <div id="kpiHampersSub" class="text-[11px] text-slate-500 mt-0.5">Total alokasi hampers</div>
+      </div>
+    </section>
+
+    <!-- Filter & Search Bar -->
+    <section class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input
+            type="text"
+            id="searchInput"
+            oninput="applyFilters()"
+            placeholder="Cari Nama Tamu, ID QR, No. Undangan, No. HP, atau Meja..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16365d] focus:border-[#16365d]"
+          />
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap gap-2">
+          <select id="categoryFilter" onchange="applyFilters()" class="px-3 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#16365d]">
+            <option value="">Semua Kategori</option>
+          </select>
+
+          <select id="statusFilter" onchange="applyFilters()" class="px-3 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#16365d]">
+            <option value="">Semua Status</option>
+            <option value="sudah">Sudah Check-in</option>
+            <option value="belum">Belum Check-in</option>
+          </select>
+
+          <button onclick="exportCsv()" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
+        <div>Menampilkan <span id="filteredCount" class="font-bold text-slate-800">0</span> dari <span id="totalCount" class="font-bold text-slate-800">0</span> tamu undangan</div>
+        <div id="lastSyncText">Memuat data...</div>
+      </div>
+    </section>
+
+    <!-- Data Table -->
+    <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-left border-collapse">
           <thead>
-            <tr>
-              <th>No. Und</th>
-              <th>ID QR</th>
-              <th>Nama Tamu</th>
-              <th>No. Telepon</th>
-              <th>Kategori</th>
-              <th>Meja</th>
-              <th class="text-center">Dws</th>
-              <th class="text-center">Ank</th>
-              <th class="text-center">Sst</th>
-              <th class="text-center">Souv</th>
-              <th class="text-center">Hmp</th>
-              <th class="text-center">Check-in</th>
-              <th class="text-center admin-col d-none">Aksi</th>
+            <tr class="navy-bg text-white text-xs uppercase tracking-wider">
+              <th class="py-3.5 px-3 font-bold">No. Und</th>
+              <th class="py-3.5 px-3 font-bold">ID QR</th>
+              <th class="py-3.5 px-4 font-bold">Nama Tamu</th>
+              <th class="py-3.5 px-3 font-bold">Kategori</th>
+              <th class="py-3.5 px-3 font-bold">Meja</th>
+              <th class="py-3.5 px-3 font-bold">No. Telepon</th>
+              <th class="py-3.5 px-3 font-bold text-center">Pax (D/A/S)</th>
+              <th class="py-3.5 px-3 font-bold text-center">Souv / Hamp</th>
+              <th class="py-3.5 px-3 font-bold text-center">Status Hadir</th>
+              <th class="py-3.5 px-3 font-bold text-center">Kartu / QR</th>
+              <th id="adminActionHeader" class="hidden py-3.5 px-4 font-bold text-center">Aksi Admin</th>
             </tr>
           </thead>
-          <tbody id="guestTableBody">
-            <tr><td colspan="13" class="text-center py-4 text-muted">Memuat data tamu dari Spreadsheet...</td></tr>
+          <tbody id="guestTableBody" class="divide-y divide-slate-200 text-sm">
+            <tr>
+              <td colspan="11" class="py-12 text-center text-slate-500">
+                <div class="inline-flex items-center gap-2 font-medium">
+                  <i data-lucide="loader-2" class="w-5 h-5 animate-spin navy-text"></i>
+                  <span>Mengambil database tamu undangan...</span>
+                </div>
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>
-    </div>
-  </div>
-</div>
+    </section>
+  </main>
 
-<!-- Modal Login Administrator -->
-<div class="modal fade" id="loginModal" tabindex="-1">
-  <div class="modal-dialog modal-dialog-centered modal-sm">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h6 class="modal-title fw-bold"><i class="bi bi-lock-fill me-1"></i>Login Administrator</h6>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <label class="form-label small">Masukkan Password Admin</label>
-        <input type="password" id="adminPassInput" class="form-control" placeholder="Password..." onkeydown="if(event.key==='Enter') submitAdminLogin()">
-        <div id="loginError" class="text-danger small mt-2 d-none">Password salah!</div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primary w-100" id="btnLoginSubmit" onclick="submitAdminLogin()">Masuk</button>
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>Sistem Manajemen Database Tamu Undangan</div>
+      <div class="flex items-center gap-3">
+        <a href="?mode=view" class="hover:underline font-medium text-slate-600">Link View Only (<code class="bg-slate-100 px-1 rounded">?mode=view</code>)</a>
+        <span>•</span>
+        <a href="?mode=admin" class="hover:underline font-medium navy-text">Link Administrator (<code class="bg-slate-100 px-1 rounded">?mode=admin</code>)</a>
       </div>
     </div>
-  </div>
-</div>
+  </footer>
 
-<!-- Modal Tambah / Edit Tamu -->
-<div class="modal fade" id="guestModal" tabindex="-1">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header bg-light">
-        <h5 class="modal-title fw-bold" id="guestModalTitle">Tambah Tamu Baru</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <input type="hidden" id="f_id">
-        <input type="hidden" id="f_rowNumber">
-        <div class="row g-3">
-          <div class="col-md-4">
-            <label class="form-label small fw-bold">Nomor Undangan</label>
-            <input type="text" id="f_invNo" class="form-control" placeholder="Otomatis jika kosong">
-          </div>
-          <div class="col-md-8">
-            <label class="form-label small fw-bold">Nama Tamu *</label>
-            <input type="text" id="f_name" class="form-control" required placeholder="Nama lengkap tamu">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-bold">No. Telepon (WA)</label>
-            <input type="text" id="f_phone" class="form-control" placeholder="0812xxxx">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-bold">Kategori</label>
-            <input type="text" id="f_category" class="form-control" placeholder="VIP / Keluarga / Teman">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label small fw-bold">Nomor Meja</label>
-            <input type="text" id="f_tableNo" class="form-control" placeholder="Contoh: VIP-1">
-          </div>
-          <div class="col-6 col-md-2">
-            <label class="form-label small fw-bold">Qty Dewasa</label>
-            <input type="number" id="f_adults" class="form-control" min="0" value="1">
-          </div>
-          <div class="col-6 col-md-2">
-            <label class="form-label small fw-bold">Qty Anak</label>
-            <input type="number" id="f_children" class="form-control" min="0" value="0">
-          </div>
-          <div class="col-6 col-md-2">
-            <label class="form-label small fw-bold">Qty Suster</label>
-            <input type="number" id="f_nannies" class="form-control" min="0" value="0">
-          </div>
-          <div class="col-6 col-md-3">
-            <label class="form-label small fw-bold">Qty Souvenir</label>
-            <input type="number" id="f_qtySouvenir" class="form-control" min="0" value="1">
-          </div>
-          <div class="col-6 col-md-3">
-            <label class="form-label small fw-bold">Qty Hampers</label>
-            <input type="number" id="f_qtyHampers" class="form-control" min="0" value="0">
-          </div>
+  <!-- MODAL LOGIN ADMINISTRATOR -->
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="navy-bg text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="lock" class="w-5 h-5 text-sky-200"></i>
+          <h2 class="font-bold text-base">Autentikasi Administrator</h2>
         </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-        <button type="button" class="btn btn-primary fw-bold" id="btnSaveGuest" onclick="saveGuest()">
-          <i class="bi bi-save me-1"></i> Simpan ke Spreadsheet
+        <button onclick="closeLoginModal()" class="text-white/70 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
+      <form onsubmit="submitAdminLogin(event)" class="p-6 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Halaman Administrator dilindungi password. Masukkan password untuk mengaktifkan fitur tambah, edit, dan hapus data tamu undangan.
+        </p>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Password Administrator</label>
+          <div class="relative">
+            <input
+              type="password"
+              id="adminPasswordInput"
+              required
+              placeholder="Masukkan password admin..."
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16365d]"
+            />
+          </div>
+          <p id="loginErrorText" class="hidden text-xs text-red-600 font-semibold mt-1.5"></p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Batal (Tetap View Only)
+          </button>
+          <button type="submit" id="loginSubmitBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg navy-bg navy-hover text-white text-xs font-bold shadow-sm">
+            <i data-lucide="unlock" class="w-4 h-4"></i>
+            <span>Masuk Admin</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-  // GANTI DENGAN URL DEPLOYMENT WEB APP GOOGLE APPS SCRIPT ANDA
-  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzvv62gMG-PfsgH3LpzV0G0WcV31sN7egFN73b6PTDpdPPs2K08_hRf80bm9NvDlAQr/exec';
+  <!-- MODAL TAMBAH / EDIT TAMU (ADMIN ONLY) -->
+  <div id="guestFormModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
+      <div class="navy-bg text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="user-cog" class="w-5 h-5 text-sky-200"></i>
+          <h2 id="guestModalTitle" class="font-bold text-base">Tambah Tamu Undangan</h2>
+        </div>
+        <button onclick="closeGuestModal()" class="text-white/70 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
 
-  let allGuests = [];
-  let currentMode = 'view';
-  let verifiedAdminPassword = '';
+      <form onsubmit="submitGuestForm(event)" class="p-6 space-y-4 overflow-y-auto custom-scrollbar">
+        <input type="hidden" id="formMode" value="add" />
+        <input type="hidden" id="formOriginalId" value="" />
 
-  const loginModal = new bootstrap.Modal(document.getElementById('loginModal'));
-  const guestModal = new bootstrap.Modal(document.getElementById('guestModal'));
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">ID QR</label>
+            <input type="text" id="fieldId" placeholder="Otomatis (GI-XXX-0000)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg bg-slate-50 font-mono" />
+            <p class="text-[10px] text-slate-500 mt-0.5">Kosongkan agar dibuat otomatis</p>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Undangan</label>
+            <input type="text" id="fieldInvNo" placeholder="Otomatis (001, 002...)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono" />
+          </div>
+        </div>
 
-  function callApiJsonp(params, timeoutMs = 15000) {
-    return new Promise((resolve, reject) => {
-      const cbName = 'gas_cb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
-      const query = new URLSearchParams({ ...params, callback: cbName, _: Date.now() });
-      const script = document.createElement('script');
-      let finished = false;
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Tamu Undangan <span class="text-red-500">*</span></label>
+          <input type="text" id="fieldName" required placeholder="Contoh: Kel. Bpk. Budi Santoso" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16365d]" />
+        </div>
 
-      const timer = setTimeout(() => {
-        if (finished) return;
-        finished = true;
-        cleanup();
-        reject(new Error('Permintaan ke server timeout. Silakan coba lagi.'));
-      }, timeoutMs);
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+            <input type="text" id="fieldCategory" list="categorySuggestions" placeholder="VIP / Keluarga / Teman" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16365d]" />
+            <datalist id="categorySuggestions">
+              <option value="VIP"></option>
+              <option value="Keluarga"></option>
+              <option value="Teman"></option>
+              <option value="Rekan Kerja"></option>
+              <option value="Reguler"></option>
+            </datalist>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nomor Meja</label>
+            <input type="text" id="fieldTableNo" placeholder="Contoh: A1 / 05" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16365d]" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">No. Telepon (WA)</label>
+            <input type="text" id="fieldPhone" placeholder="0812xxxxxxxx" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16365d]" />
+          </div>
+        </div>
 
-      function cleanup() {
-        clearTimeout(timer);
-        if (script.parentNode) script.parentNode.removeChild(script);
-        try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        <div class="border-t border-slate-200 pt-3">
+          <p class="text-xs font-bold navy-text mb-2">Jumlah Kehadiran &amp; Kuota Souvenir</p>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Dewasa</label>
+              <input type="number" id="fieldAdults" min="0" value="2" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg text-center font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Anak</label>
+              <input type="number" id="fieldChildren" min="0" value="0" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg text-center font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Suster</label>
+              <input type="number" id="fieldNannies" min="0" value="0" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-lg text-center font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-indigo-700 mb-1">Souvenir</label>
+              <input type="number" id="fieldSouvenir" min="0" value="1" class="w-full px-2.5 py-2 text-sm border border-indigo-200 bg-indigo-50/40 rounded-lg text-center font-bold" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-amber-700 mb-1">Hampers</label>
+              <input type="number" id="fieldHampers" min="0" value="0" class="w-full px-2.5 py-2 text-sm border border-amber-200 bg-amber-50/40 rounded-lg text-center font-bold" />
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <button type="button" onclick="closeGuestModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Batal
+          </button>
+          <button type="submit" id="saveGuestBtn" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg navy-bg navy-hover text-white text-xs font-bold shadow-sm">
+            <i data-lucide="save" class="w-4 h-4"></i>
+            <span>Simpan ke Spreadsheet</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW QR -->
+  <div id="qrPreviewModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeQrModal()">
+    <div class="bg-white rounded-2xl shadow-xl max-w-xs w-full p-6 text-center space-y-3 border border-slate-200">
+      <div class="flex items-center justify-between">
+        <span id="qrModalId" class="text-xs font-mono font-bold px-2.5 py-1 rounded bg-slate-100 navy-text"></span>
+        <button onclick="closeQrModal()" class="text-slate-400 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <h3 id="qrModalName" class="font-bold text-base text-slate-900"></h3>
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 inline-block">
+        <img id="qrModalImg" src="" alt="QR Code Tamu" class="w-48 h-48 mx-auto object-contain" />
+      </div>
+      <p id="qrModalMeta" class="text-xs text-slate-500"></p>
+      <div id="qrModalPngLinkWrap" class="hidden pt-1">
+        <a id="qrModalPngLink" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg navy-bg text-white text-xs font-bold hover:opacity-95">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          <span>Buka Kartu Undangan PNG</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI URL GOOGLE APPS SCRIPT WEB APP
+    // =========================================================================
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzvv62gMG-PfsgH3LpzV0G0WcV31sN7egFN73b6PTDpdPPs2K08_hRf80bm9NvDlAQr/exec';
+
+    let allGuests = [];
+    let filteredGuests = [];
+    let isAdminMode = false;
+    let adminPassword = '';
+    let bridgeReady = false;
+    const pendingBridgeReqs = new Map();
+
+    // Inisialisasi Iframe Bridge
+    (function initBridge() {
+      const iframe = document.getElementById('gasBridgeFrame');
+      if (iframe && SCRIPT_URL.startsWith('http')) {
+        iframe.src = SCRIPT_URL + '?mode=bridge';
       }
+      window.addEventListener('message', function(ev) {
+        const msg = ev && ev.data ? ev.data : {};
+        if (msg.type === 'GNI_BRIDGE_READY') {
+          bridgeReady = true;
+        } else if (msg.type === 'GNI_API_RES' && msg.reqId && pendingBridgeReqs.has(msg.reqId)) {
+          const { resolve, reject, timer } = pendingBridgeReqs.get(msg.reqId);
+          clearTimeout(timer);
+          pendingBridgeReqs.delete(msg.reqId);
+          if (msg.ok) resolve(msg.data);
+          else reject(new Error(msg.error || 'Bridge error'));
+        }
+      });
+    })();
 
-      window[cbName] = function(data) {
-        if (finished) return;
-        finished = true;
-        cleanup();
-        resolve(data);
+    function callGasApi(payload, method = 'GET') {
+      return new Promise((resolve, reject) => {
+        const iframe = document.getElementById('gasBridgeFrame');
+        if (bridgeReady && iframe && iframe.contentWindow) {
+          const reqId = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+          const timer = setTimeout(() => {
+            pendingBridgeReqs.delete(reqId);
+            fallbackFetchOrJsonp(payload, method).then(resolve).catch(reject);
+          }, 15000);
+          pendingBridgeReqs.set(reqId, { resolve, reject, timer });
+          iframe.contentWindow.postMessage({ type: 'GNI_API_REQ', reqId, method, payload }, '*');
+        } else {
+          fallbackFetchOrJsonp(payload, method).then(resolve).catch(reject);
+        }
+      });
+    }
+
+    function fallbackFetchOrJsonp(payload, method) {
+      if (method === 'POST') {
+        return fetch(SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        }).then(r => r.json());
+      }
+      return new Promise((resolve, reject) => {
+        const cbName = 'gniCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const params = new URLSearchParams(payload);
+        params.set('callback', cbName);
+        params.set('_', Date.now().toString());
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          delete window[cbName];
+          script.remove();
+          reject(new Error('Timeout terhubung ke server Spreadsheet.'));
+        }, 20000);
+        window[cbName] = function(data) {
+          clearTimeout(timeout);
+          delete window[cbName];
+          script.remove();
+          resolve(data);
+        };
+        script.onerror = function() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          script.remove();
+          reject(new Error('Gagal memuat skrip API Google Apps Script.'));
+        };
+        script.src = SCRIPT_URL + '?' + params.toString();
+        document.body.appendChild(script);
+      });
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-700 text-white border-emerald-800',
+        error: 'bg-red-700 text-white border-red-800',
+        info: 'bg-[#16365d] text-white border-slate-800'
       };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 4000);
+    }
 
-      script.onerror = function() {
-        if (finished) return;
-        finished = true;
-        cleanup();
-        reject(new Error('Gagal terhubung ke Google Apps Script.'));
-      };
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
 
-      script.src = `${GAS_WEB_APP_URL}?${query.toString()}`;
-      document.body.appendChild(script);
-    });
-  }
+    // =========================================================================
+    // LOGIKA TRIGGER LINK PEMBEDA (VIEW ONLY VS ADMINISTRATOR)
+    // =========================================================================
+    function getRequestedModeFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const modeParam = (params.get('mode') || '').toLowerCase();
+      const hashParam = (window.location.hash || '').replace('#', '').toLowerCase();
+      if (modeParam === 'admin' || hashParam === 'admin') return 'admin';
+      return 'view';
+    }
 
-  window.onload = function() {
-    loadData();
-  };
+    function updateRoleUI() {
+      const roleBadge = document.getElementById('roleBadge');
+      const switchRoleBtn = document.getElementById('switchRoleBtn');
+      const switchRoleText = document.getElementById('switchRoleText');
+      const adminBanner = document.getElementById('adminBanner');
+      const adminActionHeader = document.getElementById('adminActionHeader');
 
-  async function loadData() {
-    document.getElementById('guestTableBody').innerHTML =
-      '<tr><td colspan="13" class="text-center py-4 text-muted">Menyinkronkan data dengan Spreadsheet...</td></tr>';
-    try {
-      const res = await callApiJsonp({ action: 'getGuests' });
-      if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal mengambil data tamu.');
-      allGuests = res.guests || [];
+      if (isAdminMode) {
+        roleBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950';
+        roleBadge.innerHTML = '<i data-lucide="shield-check" class="w-3.5 h-3.5"></i> ADMINISTRATOR';
+        switchRoleBtn.href = '?mode=view';
+        switchRoleText.textContent = 'Ke Halaman View Only';
+        adminBanner.classList.remove('hidden');
+        adminActionHeader.classList.remove('hidden');
+      } else {
+        roleBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-500/20 text-sky-100 border border-sky-300/30';
+        roleBadge.innerHTML = '<i data-lucide="eye" class="w-3.5 h-3.5"></i> VIEW ONLY';
+        switchRoleBtn.href = '?mode=admin';
+        switchRoleText.textContent = 'Halaman Administrator';
+        adminBanner.classList.add('hidden');
+        adminActionHeader.classList.add('hidden');
+      }
+      lucide.createIcons();
       renderTable();
-    } catch (err) {
-      document.getElementById('guestTableBody').innerHTML =
-        `<tr><td colspan="13" class="text-center py-4 text-danger">${escapeHtml(err.message)}</td></tr>`;
     }
-  }
 
-  function switchPage(target) {
-    if (target === 'view') {
-      currentMode = 'view';
-      updateUIState();
-    } else if (target === 'admin') {
-      if (verifiedAdminPassword) {
-        currentMode = 'admin';
-        updateUIState();
+    function handleRoleSwitchClick(ev) {
+      ev.preventDefault();
+      if (isAdminMode) {
+        logoutAdmin();
       } else {
-        document.getElementById('adminPassInput').value = '';
-        document.getElementById('loginError').classList.add('d-none');
-        loginModal.show();
+        const url = new URL(window.location.href);
+        url.searchParams.set('mode', 'admin');
+        window.history.pushState({}, '', url);
+        openLoginModal();
       }
     }
-  }
 
-  async function submitAdminLogin() {
-    const pass = document.getElementById('adminPassInput').value;
-    const btn = document.getElementById('btnLoginSubmit');
-    btn.disabled = true;
-    btn.innerText = 'Memeriksa...';
+    function openLoginModal() {
+      document.getElementById('loginErrorText').classList.add('hidden');
+      document.getElementById('adminPasswordInput').value = '';
+      document.getElementById('adminLoginModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('adminPasswordInput').focus(), 100);
+    }
 
-    try {
-      const res = await callApiJsonp({ action: 'verifyAdmin', password: pass });
-      if (res && res.ok && res.valid) {
-        verifiedAdminPassword = pass;
-        currentMode = 'admin';
-        loginModal.hide();
-        updateUIState();
-      } else {
-        document.getElementById('loginError').classList.remove('d-none');
+    function closeLoginModal() {
+      document.getElementById('adminLoginModal').classList.add('hidden');
+      if (!isAdminMode) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('mode', 'view');
+        window.history.replaceState({}, '', url);
       }
-    } catch (err) {
-      alert('Error: ' + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerText = 'Masuk';
-    }
-  }
-
-  function logoutAdmin() {
-    verifiedAdminPassword = '';
-    currentMode = 'view';
-    updateUIState();
-  }
-
-  function updateUIState() {
-    const isAdmin = (currentMode === 'admin');
-    document.getElementById('tab-view').classList.toggle('active', !isAdmin);
-    document.getElementById('tab-admin').classList.toggle('active', isAdmin);
-    document.getElementById('modeBadge').innerText = isAdmin ? 'Mode: Administrator (Edit & Tambah)' : 'Mode: View Only';
-
-    const toolbar = document.getElementById('adminToolbar');
-    toolbar.classList.toggle('d-none', !isAdmin);
-    toolbar.classList.toggle('d-flex', isAdmin);
-
-    document.querySelectorAll('.admin-col').forEach(el => el.classList.toggle('d-none', !isAdmin));
-    renderTable();
-  }
-
-  function renderTable() {
-    const q = document.getElementById('searchInput').value.toLowerCase().trim();
-    const isAdmin = (currentMode === 'admin');
-    const tbody = document.getElementById('guestTableBody');
-
-    const filtered = allGuests.filter(g =>
-      g.name.toLowerCase().includes(q) ||
-      g.id.toLowerCase().includes(q) ||
-      g.invNo.toLowerCase().includes(q) ||
-      g.category.toLowerCase().includes(q) ||
-      g.tableNo.toLowerCase().includes(q) ||
-      g.phone.toLowerCase().includes(q)
-    );
-
-    if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="13" class="text-center py-4 text-muted">Tidak ada data tamu yang cocok.</td></tr>';
-      return;
     }
 
-    tbody.innerHTML = filtered.map(g => {
-      const badgeClass = g.checkinStatus.toLowerCase() === 'sudah' ? 'badge-sudah' : 'badge-belum';
-      const actionCell = isAdmin
-        ? `<td class="text-center"><button class="btn btn-sm btn-outline-primary" onclick='editGuest(${JSON.stringify(g)})'><i class="bi bi-pencil-square"></i> Edit</button></td>`
-        : '';
+    async function submitAdminLogin(ev) {
+      ev.preventDefault();
+      const passInput = document.getElementById('adminPasswordInput').value.trim();
+      const errEl = document.getElementById('loginErrorText');
+      const btn = document.getElementById('loginSubmitBtn');
 
-      return `
-        <tr>
-          <td class="fw-bold">${escapeHtml(g.invNo)}</td>
-          <td><span class="badge bg-light text-dark border">${escapeHtml(g.id)}</span></td>
-          <td class="fw-semibold">${escapeHtml(g.name)}</td>
-          <td>${escapeHtml(g.phone || '-')}</td>
-          <td>${escapeHtml(g.category || '-')}</td>
-          <td>${escapeHtml(g.tableNo || '-')}</td>
-          <td class="text-center">${g.adults}</td>
-          <td class="text-center">${g.children}</td>
-          <td class="text-center">${g.nannies}</td>
-          <td class="text-center">${g.qtySouvenir}</td>
-          <td class="text-center">${g.qtyHampers}</td>
-          <td class="text-center"><span class="badge ${badgeClass}">${escapeHtml(g.checkinStatus)}</span></td>
-          ${actionCell}
-        </tr>
-      `;
-    }).join('');
-  }
+      if (!passInput) return;
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memverifikasi...</span>';
+      lucide.createIcons();
+      errEl.classList.add('hidden');
 
-  function openGuestModal() {
-    document.getElementById('guestModalTitle').innerText = 'Tambah Tamu Baru';
-    document.getElementById('f_id').value = '';
-    document.getElementById('f_rowNumber').value = '';
-    document.getElementById('f_invNo').value = '';
-    document.getElementById('f_name').value = '';
-    document.getElementById('f_phone').value = '';
-    document.getElementById('f_category').value = '';
-    document.getElementById('f_tableNo').value = '';
-    document.getElementById('f_adults').value = 1;
-    document.getElementById('f_children').value = 0;
-    document.getElementById('f_nannies').value = 0;
-    document.getElementById('f_qtySouvenir').value = 1;
-    document.getElementById('f_qtyHampers').value = 0;
-    guestModal.show();
-  }
-
-  function editGuest(g) {
-    document.getElementById('guestModalTitle').innerText = 'Edit Data Tamu (' + g.id + ')';
-    document.getElementById('f_id').value = g.id;
-    document.getElementById('f_rowNumber').value = g.rowNumber;
-    document.getElementById('f_invNo').value = g.invNo;
-    document.getElementById('f_name').value = g.name;
-    document.getElementById('f_phone').value = g.phone;
-    document.getElementById('f_category').value = g.category;
-    document.getElementById('f_tableNo').value = g.tableNo;
-    document.getElementById('f_adults').value = g.adults;
-    document.getElementById('f_children').value = g.children;
-    document.getElementById('f_nannies').value = g.nannies;
-    document.getElementById('f_qtySouvenir').value = g.qtySouvenir;
-    document.getElementById('f_qtyHampers').value = g.qtyHampers;
-    guestModal.show();
-  }
-
-  async function saveGuest() {
-    const payload = {
-      action: 'saveGuest',
-      password: verifiedAdminPassword,
-      id: document.getElementById('f_id').value,
-      rowNumber: document.getElementById('f_rowNumber').value,
-      invNo: document.getElementById('f_invNo').value,
-      name: document.getElementById('f_name').value,
-      phone: document.getElementById('f_phone').value,
-      category: document.getElementById('f_category').value,
-      tableNo: document.getElementById('f_tableNo').value,
-      adults: document.getElementById('f_adults').value,
-      children: document.getElementById('f_children').value,
-      nannies: document.getElementById('f_nannies').value,
-      qtySouvenir: document.getElementById('f_qtySouvenir').value,
-      qtyHampers: document.getElementById('f_qtyHampers').value
-    };
-
-    if (!String(payload.name || '').trim()) {
-      alert('Nama tamu wajib diisi!');
-      return;
+      try {
+        const res = await callGasApi({ action: 'verify_admin', password: passInput }, 'GET');
+        if (res && res.ok) {
+          isAdminMode = true;
+          adminPassword = passInput;
+          sessionStorage.setItem('GNI_ADMIN_PASS', passInput);
+          document.getElementById('adminLoginModal').classList.add('hidden');
+          updateRoleUI();
+          showToast('Berhasil masuk sebagai Administrator.', 'success');
+        } else {
+          errEl.textContent = (res && res.message) ? res.message : 'Password salah.';
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errEl.textContent = err.message || 'Gagal menghubungi server.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="unlock" class="w-4 h-4"></i><span>Masuk Admin</span>';
+        lucide.createIcons();
+      }
     }
 
-    const btn = document.getElementById('btnSaveGuest');
-    btn.disabled = true;
-    btn.innerText = 'Menyimpan...';
-
-    try {
-      const res = await callApiJsonp(payload, 20000);
-      if (!res || !res.ok) throw new Error((res && res.message) || 'Gagal menyimpan data.');
-      guestModal.hide();
-      await loadData();
-    } catch (err) {
-      alert('Gagal menyimpan: ' + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = '<i class="bi bi-save me-1"></i> Simpan ke Spreadsheet';
+    function logoutAdmin() {
+      isAdminMode = false;
+      adminPassword = '';
+      sessionStorage.removeItem('GNI_ADMIN_PASS');
+      const url = new URL(window.location.href);
+      url.searchParams.set('mode', 'view');
+      window.history.pushState({}, '', url);
+      updateRoleUI();
+      showToast('Beralih ke halaman View Only.', 'info');
     }
-  }
 
-  function escapeHtml(text) {
-    return String(text || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
-</script>
+    // =========================================================================
+    // LOAD DATA & RENDER TABEL
+    // =========================================================================
+    async function loadGuests(notify = false) {
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.classList.add('animate-spin');
+
+      try {
+        const res = await callGasApi({ action: 'list_guests' }, 'GET');
+        if (!res || !res.ok) {
+          throw new Error((res && res.message) || 'Gagal mengambil data tamu.');
+        }
+
+        if (res.eventName) document.getElementById('eventTitle').textContent = res.eventName;
+        if (res.eventSubtitle) document.getElementById('eventSubtitle').textContent = res.eventSubtitle;
+
+        allGuests = Array.isArray(res.guests) ? res.guests : [];
+        populateCategoryFilter();
+        updateKpiCards(res.stats);
+        applyFilters();
+
+        const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        document.getElementById('lastSyncText').textContent = 'Sinkron terakhir: ' + nowStr;
+        if (notify) showToast('Database tamu diperbarui.', 'success');
+      } catch (err) {
+        document.getElementById('guestTableBody').innerHTML = `
+          <tr>
+            <td colspan="11" class="py-10 text-center text-red-600 font-semibold">
+              Gagal memuat data: ${escapeHtml(err.message)}
+            </td>
+          </tr>
+        `;
+        showToast(err.message, 'error');
+      } finally {
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    function updateKpiCards(stats) {
+      let totalInv = allGuests.length;
+      let totalAdults = 0, totalChildren = 0, totalNannies = 0;
+      let totalSouv = 0, totalHamp = 0;
+      let checkedInCount = 0;
+
+      allGuests.forEach(g => {
+        totalAdults += Number(g.adults || 0);
+        totalChildren += Number(g.children || 0);
+        totalNannies += Number(g.nannies || 0);
+        totalSouv += Number(g.qtySouvenir || 0);
+        totalHamp += Number(g.qtyHampers || 0);
+        if (g.checkinStatus === 'Sudah' || g.checkinTime) checkedInCount++;
+      });
+
+      const totalPax = totalAdults + totalChildren + totalNannies;
+      document.getElementById('kpiInvitations').textContent = totalInv.toLocaleString('id-ID');
+      document.getElementById('kpiTotalPax').textContent = totalPax.toLocaleString('id-ID');
+      document.getElementById('kpiPaxBreakdown').textContent = `Dws: ${totalAdults} | Ank: ${totalChildren} | Sst: ${totalNannies}`;
+      document.getElementById('kpiCheckin').textContent = `${checkedInCount} / ${totalInv}`;
+      const pct = totalInv > 0 ? Math.round((checkedInCount / totalInv) * 100) : 0;
+      document.getElementById('kpiCheckinSub').textContent = `${pct}% undangan telah hadir`;
+      document.getElementById('kpiSouvenir').textContent = totalSouv.toLocaleString('id-ID');
+      document.getElementById('kpiHampers').textContent = totalHamp.toLocaleString('id-ID');
+    }
+
+    function populateCategoryFilter() {
+      const select = document.getElementById('categoryFilter');
+      const currentVal = select.value;
+      const cats = Array.from(new Set(allGuests.map(g => g.category).filter(Boolean))).sort();
+      select.innerHTML = '<option value="">Semua Kategori</option>' +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      if (cats.includes(currentVal)) select.value = currentVal;
+    }
+
+    function applyFilters() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('categoryFilter').value;
+      const st = document.getElementById('statusFilter').value;
+
+      filteredGuests = allGuests.filter(g => {
+        const isCheckedIn = Boolean(g.checkinStatus === 'Sudah' || g.checkinTime);
+        if (cat && g.category !== cat) return false;
+        if (st === 'sudah' && !isCheckedIn) return false;
+        if (st === 'belum' && isCheckedIn) return false;
+        if (q) {
+          const hay = [g.name, g.id, g.invitationNumber, g.phone, g.category, g.tableNo].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('filteredCount').textContent = filteredGuests.length;
+      document.getElementById('totalCount').textContent = allGuests.length;
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('guestTableBody');
+      const colSpan = isAdminMode ? 11 : 10;
+
+      if (filteredGuests.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="${colSpan}" class="py-12 text-center text-slate-500 font-medium">
+              Tidak ada data tamu undangan yang sesuai dengan filter.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filteredGuests.map(g => {
+        const isCheckedIn = Boolean(g.checkinStatus === 'Sudah' || g.checkinTime);
+        const statusBadge = isCheckedIn
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+               <i data-lucide="check" class="w-3.5 h-3.5"></i> Hadir
+             </span>
+             <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(g.checkinTime || '')}</div>`
+          : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
+               Belum Hadir
+             </span>`;
+
+        const adminCell = isAdminMode
+          ? `<td class="py-3 px-4 text-center whitespace-nowrap">
+               <div class="inline-flex items-center gap-1.5">
+                 <button onclick="openEditModal('${escapeHtml(g.id)}')" title="Edit Data Tamu" class="p-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition">
+                   <i data-lucide="pencil" class="w-4 h-4"></i>
+                 </button>
+                 <button onclick="confirmDeleteGuest('${escapeHtml(g.id)}', '${escapeHtml(g.name)}')" title="Hapus Tamu" class="p-1.5 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 border border-red-200 transition">
+                   <i data-lucide="trash-2" class="w-4 h-4"></i>
+                 </button>
+               </div>
+             </td>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-3 font-mono font-bold text-slate-700 whitespace-nowrap">${escapeHtml(g.invitationNumber || '-')}</td>
+            <td class="py-3 px-3 font-mono text-xs font-semibold navy-text whitespace-nowrap">${escapeHtml(g.id || '-')}</td>
+            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(g.name)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+                ${escapeHtml(g.category || '-')}
+              </span>
+            </td>
+            <td class="py-3 px-3 font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(g.tableNo || '-')}</td>
+            <td class="py-3 px-3 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(g.phone || '-')}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <span class="font-bold text-slate-800">${g.adults}</span> /
+              <span class="font-bold text-amber-700">${g.children}</span> /
+              <span class="font-bold text-purple-700">${g.nannies}</span>
+            </td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <span class="inline-block px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-xs">${g.qtySouvenir}</span>
+              <span class="text-slate-400 mx-0.5">/</span>
+              <span class="inline-block px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-bold text-xs">${g.qtyHampers}</span>
+            </td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">${statusBadge}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap">
+              <button onclick="openQrModal('${escapeHtml(g.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                <i data-lucide="qr-code" class="w-3.5 h-3.5 navy-text"></i>
+                <span>QR</span>
+              </button>
+            </td>
+            ${adminCell}
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // CRUD ADMINISTRATOR (TAMBAH, EDIT, HAPUS)
+    // =========================================================================
+    function openAddModal() {
+      if (!isAdminMode) return openLoginModal();
+      document.getElementById('formMode').value = 'add';
+      document.getElementById('formOriginalId').value = '';
+      document.getElementById('guestModalTitle').textContent = 'Tambah Tamu Undangan Baru';
+      document.getElementById('fieldId').value = '';
+      document.getElementById('fieldId').disabled = false;
+      document.getElementById('fieldId').classList.remove('bg-slate-100', 'text-slate-500');
+      document.getElementById('fieldInvNo').value = '';
+      document.getElementById('fieldName').value = '';
+      document.getElementById('fieldCategory').value = '';
+      document.getElementById('fieldTableNo').value = '';
+      document.getElementById('fieldPhone').value = '';
+      document.getElementById('fieldAdults').value = 2;
+      document.getElementById('fieldChildren').value = 0;
+      document.getElementById('fieldNannies').value = 0;
+      document.getElementById('fieldSouvenir').value = 1;
+      document.getElementById('fieldHampers').value = 0;
+      document.getElementById('guestFormModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('fieldName').focus(), 100);
+    }
+
+    function openEditModal(guestId) {
+      if (!isAdminMode) return openLoginModal();
+      const g = allGuests.find(item => item.id === guestId);
+      if (!g) return showToast('Data tamu tidak ditemukan.', 'error');
+
+      document.getElementById('formMode').value = 'edit';
+      document.getElementById('formOriginalId').value = g.id;
+      document.getElementById('guestModalTitle').textContent = 'Edit Data Tamu Undangan';
+      document.getElementById('fieldId').value = g.id;
+      document.getElementById('fieldId').disabled = true;
+      document.getElementById('fieldId').classList.add('bg-slate-100', 'text-slate-500');
+      document.getElementById('fieldInvNo').value = g.invitationNumber || '';
+      document.getElementById('fieldName').value = g.name || '';
+      document.getElementById('fieldCategory').value = g.category || '';
+      document.getElementById('fieldTableNo').value = g.tableNo || '';
+      document.getElementById('fieldPhone').value = g.phone || '';
+      document.getElementById('fieldAdults').value = g.adults ?? 0;
+      document.getElementById('fieldChildren').value = g.children ?? 0;
+      document.getElementById('fieldNannies').value = g.nannies ?? 0;
+      document.getElementById('fieldSouvenir').value = g.qtySouvenir ?? 0;
+      document.getElementById('fieldHampers').value = g.qtyHampers ?? 0;
+      document.getElementById('guestFormModal').classList.remove('hidden');
+    }
+
+    function closeGuestModal() {
+      document.getElementById('guestFormModal').classList.add('hidden');
+    }
+
+    async function submitGuestForm(ev) {
+      ev.preventDefault();
+      if (!isAdminMode || !adminPassword) return openLoginModal();
+
+      const mode = document.getElementById('formMode').value;
+      const btn = document.getElementById('saveGuestBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyimpan...</span>';
+      lucide.createIcons();
+
+      const payload = {
+        action: mode === 'edit' ? 'update_guest' : 'add_guest',
+        password: adminPassword,
+        originalId: document.getElementById('formOriginalId').value.trim(),
+        id: document.getElementById('fieldId').value.trim(),
+        invitationNumber: document.getElementById('fieldInvNo').value.trim(),
+        name: document.getElementById('fieldName').value.trim(),
+        category: document.getElementById('fieldCategory').value.trim(),
+        tableNo: document.getElementById('fieldTableNo').value.trim(),
+        phone: document.getElementById('fieldPhone').value.trim(),
+        adults: document.getElementById('fieldAdults').value,
+        children: document.getElementById('fieldChildren').value,
+        nannies: document.getElementById('fieldNannies').value,
+        qtySouvenir: document.getElementById('fieldSouvenir').value,
+        qtyHampers: document.getElementById('fieldHampers').value
+      };
+
+      try {
+        const res = await callGasApi(payload, 'POST');
+        if (!res || !res.ok) {
+          throw new Error((res && res.message) || 'Gagal menyimpan perubahan.');
+        }
+        closeGuestModal();
+        showToast(res.message || 'Data berhasil disimpan.', 'success');
+        await loadGuests(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Simpan ke Spreadsheet</span>';
+        lucide.createIcons();
+      }
+    }
+
+    async function confirmDeleteGuest(guestId, guestName) {
+      if (!isAdminMode || !adminPassword) return openLoginModal();
+      const confirmed = window.confirm(
+        `Hapus tamu undangan berikut dari Spreadsheet?\n\nNama: ${guestName}\nID QR: ${guestId}\n\nTindakan ini tidak dapat dibatalkan.`
+      );
+      if (!confirmed) return;
+
+      try {
+        showToast('Menghapus data tamu...', 'info');
+        const res = await callGasApi({
+          action: 'delete_guest',
+          password: adminPassword,
+          id: guestId
+        }, 'POST');
+
+        if (!res || !res.ok) {
+          throw new Error((res && res.message) || 'Gagal menghapus tamu.');
+        }
+        showToast(res.message || 'Tamu berhasil dihapus.', 'success');
+        await loadGuests(false);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    // =========================================================================
+    // PREVIEW QR & EXPORT CSV
+    // =========================================================================
+    function openQrModal(guestId) {
+      const g = allGuests.find(item => item.id === guestId);
+      if (!g) return;
+      document.getElementById('qrModalId').textContent = g.id;
+      document.getElementById('qrModalName').textContent = g.name;
+      document.getElementById('qrModalImg').src = g.qrUrl || ('https://quickchart.io/qr?text=' + encodeURIComponent(g.id) + '&size=220&margin=2');
+      document.getElementById('qrModalMeta').textContent = `No. Undangan: ${g.invitationNumber || '-'} • Kategori: ${g.category || '-'} • Meja: ${g.tableNo || '-'}`;
+
+      const pngWrap = document.getElementById('qrModalPngLinkWrap');
+      const pngLink = document.getElementById('qrModalPngLink');
+      if (g.pngUrl) {
+        pngLink.href = g.pngUrl;
+        pngWrap.classList.remove('hidden');
+      } else {
+        pngWrap.classList.add('hidden');
+      }
+      document.getElementById('qrPreviewModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeQrModal() {
+      document.getElementById('qrPreviewModal').classList.add('hidden');
+    }
+
+    function exportCsv() {
+      if (filteredGuests.length === 0) return showToast('Tidak ada data untuk diunduh.', 'error');
+      const headers = ['No Undangan', 'ID QR', 'Nama', 'Kategori', 'Nomor Meja', 'No Telepon', 'Dewasa', 'Anak', 'Suster', 'Souvenir', 'Hampers', 'Status Check-in', 'Waktu Check-in'];
+      const rows = filteredGuests.map(g => [
+        g.invitationNumber, g.id, g.name, g.category, g.tableNo, g.phone,
+        g.adults, g.children, g.nannies, g.qtySouvenir, g.qtyHampers,
+        g.checkinStatus || 'Belum', g.checkinTime || ''
+      ]);
+      const csvContent = [headers, ...rows]
+        .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Database_Tamu_Undangan.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // BOOTSTRAP SAAT HALAMAN DIBUKA
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      lucide.createIcons();
+      const requestedMode = getRequestedModeFromUrl();
+      const savedPass = sessionStorage.getItem('GNI_ADMIN_PASS');
+
+      if (requestedMode === 'admin') {
+        if (savedPass) {
+          // Verifikasi ulang sesi tersimpan
+          const check = await callGasApi({ action: 'verify_admin', password: savedPass }, 'GET').catch(() => null);
+          if (check && check.ok) {
+            isAdminMode = true;
+            adminPassword = savedPass;
+          } else {
+            sessionStorage.removeItem('GNI_ADMIN_PASS');
+            openLoginModal();
+          }
+        } else {
+          openLoginModal();
+        }
+      }
+
+      updateRoleUI();
+      await loadGuests(false);
+    });
+  </script>
 </body>
 </html>
