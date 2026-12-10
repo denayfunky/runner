@@ -15,7 +15,6 @@
     }
     .navy-bg { background-color: #16365d; }
     .navy-text { color: #16365d; }
-    .navy-border { border-color: #16365d; }
     .navy-hover:hover { background-color: #102846; }
     .custom-scrollbar::-webkit-scrollbar { height: 7px; width: 7px; }
     .custom-scrollbar::-webkit-scrollbar-track { background: #E2E8F0; border-radius: 999px; }
@@ -24,7 +23,6 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Hidden Iframe Bridge untuk Komunikasi Aman dengan Google Apps Script -->
   <iframe id="gasBridgeFrame" style="display:none;" title="GAS API Bridge"></iframe>
 
   <!-- Top Header -->
@@ -49,7 +47,6 @@
         </div>
       </div>
 
-      <!-- Role Trigger Links & Refresh -->
       <div class="flex items-center gap-2 flex-wrap">
         <button onclick="loadGuests(true)" title="Muat Ulang Data" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition">
           <i data-lucide="refresh-cw" id="refreshIcon" class="w-4 h-4"></i>
@@ -67,7 +64,7 @@
   <!-- Main Container -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Banner Mode & Trigger Info -->
+    <!-- Admin Banner -->
     <div id="adminBanner" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div class="flex items-start sm:items-center gap-3">
         <div class="p-2 rounded-lg bg-amber-100 text-amber-800 shrink-0">
@@ -75,7 +72,7 @@
         </div>
         <div>
           <p class="text-sm font-bold text-amber-950">Mode Administrator Aktif</p>
-          <p class="text-xs text-amber-800">Anda memiliki akses penuh untuk menambah, mengubah, dan menghapus data tamu undangan langsung di Google Spreadsheet.</p>
+          <p class="text-xs text-amber-800">Tambah tamu baru akan langsung membuat Kartu Undangan PNG &amp; Link WA otomatis. Klik nama tamu untuk melihat detail lengkap.</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -98,7 +95,7 @@
           <i data-lucide="mail" class="w-4 h-4 navy-text"></i>
         </div>
         <div id="kpiInvitations" class="text-2xl font-extrabold navy-text mt-1">-</div>
-        <div id="kpiInvSub" class="text-[11px] text-slate-500 mt-0.5">Keluarga / Grup terdaftar</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Keluarga / Grup terdaftar</div>
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
@@ -125,7 +122,7 @@
           <i data-lucide="gift" class="w-4 h-4 text-indigo-600"></i>
         </div>
         <div id="kpiSouvenir" class="text-2xl font-extrabold text-indigo-700 mt-1">-</div>
-        <div id="kpiSouvenirSub" class="text-[11px] text-slate-500 mt-0.5">Total alokasi souvenir</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Total alokasi souvenir</div>
       </div>
 
       <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm col-span-2 lg:col-span-1">
@@ -134,11 +131,11 @@
           <i data-lucide="package" class="w-4 h-4 text-amber-600"></i>
         </div>
         <div id="kpiHampers" class="text-2xl font-extrabold text-amber-700 mt-1">-</div>
-        <div id="kpiHampersSub" class="text-[11px] text-slate-500 mt-0.5">Total alokasi hampers</div>
+        <div class="text-[11px] text-slate-500 mt-0.5">Total alokasi hampers</div>
       </div>
     </section>
 
-    <!-- Filter & Search Bar -->
+    <!-- Filter & Search -->
     <section class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
       <div class="flex flex-col md:flex-row gap-3">
         <div class="relative flex-1">
@@ -147,8 +144,8 @@
             type="text"
             id="searchInput"
             oninput="applyFilters()"
-            placeholder="Cari Nama Tamu, ID QR, No. Undangan, No. HP, atau Meja..."
-            class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16365d] focus:border-[#16365d]"
+            placeholder="Cari Nama Tamu, ID QR, No. Undangan, Kategori, atau Meja..."
+            class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16365d]"
           />
         </div>
 
@@ -171,33 +168,33 @@
       </div>
 
       <div class="flex items-center justify-between text-xs text-slate-500 pt-1 border-t border-slate-100">
-        <div>Menampilkan <span id="filteredCount" class="font-bold text-slate-800">0</span> dari <span id="totalCount" class="font-bold text-slate-800">0</span> tamu undangan</div>
+        <div>
+          Menampilkan <span id="filteredCount" class="font-bold text-slate-800">0</span> dari <span id="totalCount" class="font-bold text-slate-800">0</span> tamu
+          <span class="hidden sm:inline text-slate-400">• Klik nama tamu untuk detail lengkap</span>
+        </div>
         <div id="lastSyncText">Memuat data...</div>
       </div>
     </section>
 
-    <!-- Data Table -->
+    <!-- Ringkas & Bersih Guest Table -->
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
       <div class="overflow-x-auto custom-scrollbar">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="navy-bg text-white text-xs uppercase tracking-wider">
-              <th class="py-3.5 px-3 font-bold">No. Und</th>
-              <th class="py-3.5 px-3 font-bold">ID QR</th>
+              <th class="py-3.5 px-3.5 font-bold">No. Und</th>
               <th class="py-3.5 px-4 font-bold">Nama Tamu</th>
               <th class="py-3.5 px-3 font-bold">Kategori</th>
               <th class="py-3.5 px-3 font-bold">Meja</th>
-              <th class="py-3.5 px-3 font-bold">No. Telepon</th>
-              <th class="py-3.5 px-3 font-bold text-center">Pax (D/A/S)</th>
-              <th class="py-3.5 px-3 font-bold text-center">Souv / Hamp</th>
+              <th class="py-3.5 px-3 font-bold text-center">Total Pax</th>
               <th class="py-3.5 px-3 font-bold text-center">Status Hadir</th>
-              <th class="py-3.5 px-3 font-bold text-center">Kartu / QR</th>
+              <th class="py-3.5 px-3.5 font-bold text-center">Kartu PNG</th>
               <th id="adminActionHeader" class="hidden py-3.5 px-4 font-bold text-center">Aksi Admin</th>
             </tr>
           </thead>
           <tbody id="guestTableBody" class="divide-y divide-slate-200 text-sm">
             <tr>
-              <td colspan="11" class="py-12 text-center text-slate-500">
+              <td colspan="8" class="py-12 text-center text-slate-500">
                 <div class="inline-flex items-center gap-2 font-medium">
                   <i data-lucide="loader-2" class="w-5 h-5 animate-spin navy-text"></i>
                   <span>Mengambil database tamu undangan...</span>
@@ -210,7 +207,6 @@
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="bg-white border-t border-slate-200 py-4 mt-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <div>Sistem Manajemen Database Tamu Undangan</div>
@@ -221,6 +217,135 @@
       </div>
     </div>
   </footer>
+
+  <!-- MODAL DETAIL LENGKAP TAMU (SAAT NAMA TAMU DIKLIK) -->
+  <div id="guestDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeDetailModal()">
+    <div class="bg-white rounded-2xl shadow-xl max-w-xl w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
+      <div class="navy-bg text-white px-6 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <i data-lucide="id-card" class="w-5 h-5 text-sky-200 shrink-0"></i>
+          <h2 id="detailTitle" class="font-bold text-base truncate">Detail Tamu Undangan</h2>
+        </div>
+        <button onclick="closeDetailModal()" class="text-white/70 hover:text-white shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 overflow-y-auto custom-scrollbar">
+        <div class="flex flex-col sm:flex-row items-center gap-5 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200 shrink-0 text-center">
+            <img id="detailQrImg" src="" alt="QR Tamu" class="w-32 h-32 object-contain mx-auto" />
+            <div id="detailIdQr" class="font-mono text-[11px] font-bold navy-text mt-1"></div>
+          </div>
+          <div class="flex-1 text-center sm:text-left space-y-1.5">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <span id="detailInvBadge" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-[#16365d] text-white"></span>
+              <span id="detailCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-sky-100 text-sky-900"></span>
+              <span id="detailStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded"></span>
+            </div>
+            <h3 id="detailName" class="text-xl font-extrabold text-slate-900"></h3>
+            <p class="text-xs text-slate-600">
+              <span class="font-semibold">No. Meja:</span> <span id="detailTableNo">-</span> &nbsp;|&nbsp;
+              <span class="font-semibold">No. Telepon:</span> <span id="detailPhone" class="font-mono">-</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5 text-center">
+          <div class="p-3 rounded-xl border border-slate-200 bg-white">
+            <div class="text-[11px] font-semibold text-slate-500">Dewasa</div>
+            <div id="detailAdults" class="text-lg font-extrabold text-slate-900 mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200 bg-white">
+            <div class="text-[11px] font-semibold text-slate-500">Anak</div>
+            <div id="detailChildren" class="text-lg font-extrabold text-amber-700 mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl border border-slate-200 bg-white">
+            <div class="text-[11px] font-semibold text-slate-500">Suster</div>
+            <div id="detailNannies" class="text-lg font-extrabold text-purple-700 mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl border border-indigo-200 bg-indigo-50/50">
+            <div class="text-[11px] font-semibold text-indigo-700">Souvenir</div>
+            <div id="detailSouvenir" class="text-lg font-extrabold text-indigo-800 mt-0.5">0</div>
+          </div>
+          <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/50">
+            <div class="text-[11px] font-semibold text-amber-700">Hampers</div>
+            <div id="detailHampers" class="text-lg font-extrabold text-amber-800 mt-0.5">0</div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2 text-xs">
+          <div class="font-bold navy-text uppercase tracking-wider text-[11px]">Riwayat Registrasi &amp; Penukaran</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-700">
+            <div><span class="font-semibold">Waktu Check-in:</span> <span id="detailCheckinTime">-</span></div>
+            <div><span class="font-semibold">Petugas Check-in:</span> <span id="detailCheckinOp">-</span></div>
+            <div><span class="font-semibold">Waktu Tukar Souvenir:</span> <span id="detailSouvTime">-</span></div>
+            <div><span class="font-semibold">Petugas Souvenir:</span> <span id="detailSouvOp">-</span></div>
+          </div>
+        </div>
+
+        <!-- Aksi Kartu PNG & WhatsApp -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <a id="detailPngBtn" href="#" target="_blank" rel="noopener" class="hidden flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl navy-bg navy-hover text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="image" class="w-4 h-4"></i>
+            <span>Buka Kartu Undangan PNG</span>
+          </a>
+          <span id="detailPngMissing" class="hidden flex-1 min-w-[180px] text-center px-3 py-2.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-semibold">
+            Kartu PNG belum tersedia
+          </span>
+
+          <a id="detailWaBtn" href="#" target="_blank" rel="noopener" class="hidden inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Kirim WA</span>
+          </a>
+
+          <button id="detailEditBtn" onclick="editFromDetailModal()" class="hidden inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold transition">
+            <i data-lucide="pencil" class="w-4 h-4"></i>
+            <span>Edit Data</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL HASIL TAMBAH TAMU BARU (LANGSUNG BUKA KARTU PNG & WA) -->
+  <div id="newGuestCardModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="bg-emerald-700 text-white px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-200"></i>
+          <h2 class="font-bold text-base">Tamu Baru &amp; Kartu Undangan Siap</h2>
+        </div>
+        <button onclick="closeNewGuestCardModal()" class="text-white/80 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p id="newCardDesc" class="text-xs text-slate-600 leading-relaxed"></p>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1 text-xs">
+          <div><span class="font-bold text-slate-700">Nama:</span> <span id="newCardName" class="font-extrabold text-slate-900"></span></div>
+          <div><span class="font-bold text-slate-700">ID QR:</span> <span id="newCardId" class="font-mono font-bold navy-text"></span></div>
+          <div><span class="font-bold text-slate-700">No. Undangan:</span> <span id="newCardInv" class="font-mono font-bold"></span></div>
+        </div>
+        <div class="flex flex-col gap-2.5">
+          <a id="newCardPngLink" href="#" target="_blank" rel="noopener" class="hidden w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl navy-bg navy-hover text-white text-xs font-extrabold shadow-sm transition">
+            <i data-lucide="external-link" class="w-4 h-4"></i>
+            <span>Buka Kartu Undangan PNG</span>
+          </a>
+          <a id="newCardWaLink" href="#" target="_blank" rel="noopener" class="hidden w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Kirim Undangan via WhatsApp</span>
+          </a>
+          <p id="newCardWarning" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-2.5"></p>
+        </div>
+        <div class="pt-2 text-right">
+          <button onclick="closeNewGuestCardModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            Selesai
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL LOGIN ADMINISTRATOR -->
   <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -236,24 +361,22 @@
       </div>
       <form onsubmit="submitAdminLogin(event)" class="p-6 space-y-4">
         <p class="text-xs text-slate-600 leading-relaxed">
-          Halaman Administrator dilindungi password. Masukkan password untuk mengaktifkan fitur tambah, edit, dan hapus data tamu undangan.
+          Masukkan password administrator untuk mengaktifkan mode tambah, edit, dan hapus tamu undangan.
         </p>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">Password Administrator</label>
-          <div class="relative">
-            <input
-              type="password"
-              id="adminPasswordInput"
-              required
-              placeholder="Masukkan password admin..."
-              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16365d]"
-            />
-          </div>
+          <input
+            type="password"
+            id="adminPasswordInput"
+            required
+            placeholder="Masukkan password admin..."
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#16365d]"
+          />
           <p id="loginErrorText" class="hidden text-xs text-red-600 font-semibold mt-1.5"></p>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" onclick="closeLoginModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-            Batal (Tetap View Only)
+            Batal (View Only)
           </button>
           <button type="submit" id="loginSubmitBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg navy-bg navy-hover text-white text-xs font-bold shadow-sm">
             <i data-lucide="unlock" class="w-4 h-4"></i>
@@ -264,7 +387,7 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH / EDIT TAMU (ADMIN ONLY) -->
+  <!-- MODAL TAMBAH / EDIT TAMU -->
   <div id="guestFormModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
       <div class="navy-bg text-white px-6 py-4 flex items-center justify-between shrink-0">
@@ -352,53 +475,26 @@
           </button>
           <button type="submit" id="saveGuestBtn" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg navy-bg navy-hover text-white text-xs font-bold shadow-sm">
             <i data-lucide="save" class="w-4 h-4"></i>
-            <span>Simpan ke Spreadsheet</span>
+            <span id="saveGuestBtnText">Simpan &amp; Buat Kartu PNG</span>
           </button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL PREVIEW QR -->
-  <div id="qrPreviewModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeQrModal()">
-    <div class="bg-white rounded-2xl shadow-xl max-w-xs w-full p-6 text-center space-y-3 border border-slate-200">
-      <div class="flex items-center justify-between">
-        <span id="qrModalId" class="text-xs font-mono font-bold px-2.5 py-1 rounded bg-slate-100 navy-text"></span>
-        <button onclick="closeQrModal()" class="text-slate-400 hover:text-slate-700">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-      <h3 id="qrModalName" class="font-bold text-base text-slate-900"></h3>
-      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 inline-block">
-        <img id="qrModalImg" src="" alt="QR Code Tamu" class="w-48 h-48 mx-auto object-contain" />
-      </div>
-      <p id="qrModalMeta" class="text-xs text-slate-500"></p>
-      <div id="qrModalPngLinkWrap" class="hidden pt-1">
-        <a id="qrModalPngLink" href="#" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg navy-bg text-white text-xs font-bold hover:opacity-95">
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-          <span>Buka Kartu Undangan PNG</span>
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Notification -->
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 max-w-sm w-full pointer-events-none"></div>
 
   <script>
-    // =========================================================================
-    // KONFIGURASI URL GOOGLE APPS SCRIPT WEB APP
-    // =========================================================================
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzvv62gMG-PfsgH3LpzV0G0WcV31sN7egFN73b6PTDpdPPs2K08_hRf80bm9NvDlAQr/exec';
 
     let allGuests = [];
     let filteredGuests = [];
     let isAdminMode = false;
     let adminPassword = '';
+    let activeDetailGuestId = '';
     let bridgeReady = false;
     const pendingBridgeReqs = new Map();
 
-    // Inisialisasi Iframe Bridge
     (function initBridge() {
       const iframe = document.getElementById('gasBridgeFrame');
       if (iframe && SCRIPT_URL.startsWith('http')) {
@@ -426,7 +522,7 @@
           const timer = setTimeout(() => {
             pendingBridgeReqs.delete(reqId);
             fallbackFetchOrJsonp(payload, method).then(resolve).catch(reject);
-          }, 15000);
+          }, 25000);
           pendingBridgeReqs.set(reqId, { resolve, reject, timer });
           iframe.contentWindow.postMessage({ type: 'GNI_API_REQ', reqId, method, payload }, '*');
         } else {
@@ -453,7 +549,7 @@
           delete window[cbName];
           script.remove();
           reject(new Error('Timeout terhubung ke server Spreadsheet.'));
-        }, 20000);
+        }, 25000);
         window[cbName] = function(data) {
           clearTimeout(timeout);
           delete window[cbName];
@@ -469,6 +565,20 @@
         script.src = SCRIPT_URL + '?' + params.toString();
         document.body.appendChild(script);
       });
+    }
+
+    function buildWaFallbackUrl(guest, pngUrl) {
+      if (!guest || !guest.phone) return '';
+      let cleanPhone = String(guest.phone).replace(/[^0-9]/g, '');
+      if (cleanPhone.startsWith('0')) cleanPhone = '62' + cleanPhone.substring(1);
+      if (!cleanPhone) return '';
+      const msg =
+        `*Hai ${guest.name}*,\n\n` +
+        `Dengan penuh sukacita, kami mengundang Bapak/Ibu serta keluarga untuk hadir dan turut merayakan hari istimewa ulang tahun putra/putri kami Daniswara & Mahendra.\n\n` +
+        `*• ID QR: ${guest.id}*\n` +
+        (pngUrl ? `*• Simpan QR Code Anda:* ${pngUrl}\n\n` : '\n') +
+        `Salam sayang ❤️\nKeluarga Daniswara & Mahendra`;
+      return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
     }
 
     function showToast(message, type = 'info') {
@@ -497,7 +607,7 @@
     }
 
     // =========================================================================
-    // LOGIKA TRIGGER LINK PEMBEDA (VIEW ONLY VS ADMINISTRATOR)
+    // ROLE & TRIGGER LINK
     // =========================================================================
     function getRequestedModeFromUrl() {
       const params = new URLSearchParams(window.location.search);
@@ -608,7 +718,7 @@
     }
 
     // =========================================================================
-    // LOAD DATA & RENDER TABEL
+    // LOAD DATA & RENDER TABEL RINGKAS
     // =========================================================================
     async function loadGuests(notify = false) {
       const icon = document.getElementById('refreshIcon');
@@ -625,7 +735,7 @@
 
         allGuests = Array.isArray(res.guests) ? res.guests : [];
         populateCategoryFilter();
-        updateKpiCards(res.stats);
+        updateKpiCards();
         applyFilters();
 
         const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -634,7 +744,7 @@
       } catch (err) {
         document.getElementById('guestTableBody').innerHTML = `
           <tr>
-            <td colspan="11" class="py-10 text-center text-red-600 font-semibold">
+            <td colspan="8" class="py-10 text-center text-red-600 font-semibold">
               Gagal memuat data: ${escapeHtml(err.message)}
             </td>
           </tr>
@@ -645,8 +755,8 @@
       }
     }
 
-    function updateKpiCards(stats) {
-      let totalInv = allGuests.length;
+    function updateKpiCards() {
+      const totalInv = allGuests.length;
       let totalAdults = 0, totalChildren = 0, totalNannies = 0;
       let totalSouv = 0, totalHamp = 0;
       let checkedInCount = 0;
@@ -704,7 +814,7 @@
 
     function renderTable() {
       const tbody = document.getElementById('guestTableBody');
-      const colSpan = isAdminMode ? 11 : 10;
+      const colSpan = isAdminMode ? 8 : 7;
 
       if (filteredGuests.length === 0) {
         tbody.innerHTML = `
@@ -719,14 +829,22 @@
 
       tbody.innerHTML = filteredGuests.map(g => {
         const isCheckedIn = Boolean(g.checkinStatus === 'Sudah' || g.checkinTime);
+        const totalPax = Number(g.adults || 0) + Number(g.children || 0) + Number(g.nannies || 0);
+
         const statusBadge = isCheckedIn
           ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
                <i data-lucide="check" class="w-3.5 h-3.5"></i> Hadir
-             </span>
-             <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(g.checkinTime || '')}</div>`
+             </span>`
           : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">
-               Belum Hadir
+               Belum
              </span>`;
+
+        const pngBtn = g.pngUrl
+          ? `<a href="${escapeHtml(g.pngUrl)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition">
+               <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+               <span>Buka PNG</span>
+             </a>`
+          : `<span class="text-xs text-slate-400 font-medium">-</span>`;
 
         const adminCell = isAdminMode
           ? `<td class="py-3 px-4 text-center whitespace-nowrap">
@@ -742,34 +860,24 @@
           : '';
 
         return `
-          <tr class="hover:bg-slate-50/80 transition">
-            <td class="py-3 px-3 font-mono font-bold text-slate-700 whitespace-nowrap">${escapeHtml(g.invitationNumber || '-')}</td>
-            <td class="py-3 px-3 font-mono text-xs font-semibold navy-text whitespace-nowrap">${escapeHtml(g.id || '-')}</td>
-            <td class="py-3 px-4 font-bold text-slate-900">${escapeHtml(g.name)}</td>
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-3 px-3.5 font-mono font-bold text-slate-700 whitespace-nowrap">${escapeHtml(g.invitationNumber || '-')}</td>
+            <td class="py-3 px-4">
+              <button type="button" onclick="openDetailModal('${escapeHtml(g.id)}')" class="text-left group inline-flex items-center gap-1.5 font-extrabold text-slate-900 hover:text-[#16365d] underline decoration-slate-300 group-hover:decoration-[#16365d] underline-offset-4 transition">
+                <span>${escapeHtml(g.name)}</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 group-hover:text-[#16365d]"></i>
+              </button>
+              <div class="font-mono text-[11px] text-slate-400">${escapeHtml(g.id || '')}</div>
+            </td>
             <td class="py-3 px-3 whitespace-nowrap">
               <span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
                 ${escapeHtml(g.category || '-')}
               </span>
             </td>
             <td class="py-3 px-3 font-semibold text-slate-700 whitespace-nowrap">${escapeHtml(g.tableNo || '-')}</td>
-            <td class="py-3 px-3 font-mono text-xs text-slate-600 whitespace-nowrap">${escapeHtml(g.phone || '-')}</td>
-            <td class="py-3 px-3 text-center whitespace-nowrap">
-              <span class="font-bold text-slate-800">${g.adults}</span> /
-              <span class="font-bold text-amber-700">${g.children}</span> /
-              <span class="font-bold text-purple-700">${g.nannies}</span>
-            </td>
-            <td class="py-3 px-3 text-center whitespace-nowrap">
-              <span class="inline-block px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold text-xs">${g.qtySouvenir}</span>
-              <span class="text-slate-400 mx-0.5">/</span>
-              <span class="inline-block px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-bold text-xs">${g.qtyHampers}</span>
-            </td>
+            <td class="py-3 px-3 text-center font-bold text-slate-800 whitespace-nowrap">${totalPax} pax</td>
             <td class="py-3 px-3 text-center whitespace-nowrap">${statusBadge}</td>
-            <td class="py-3 px-3 text-center whitespace-nowrap">
-              <button onclick="openQrModal('${escapeHtml(g.id)}')" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
-                <i data-lucide="qr-code" class="w-3.5 h-3.5 navy-text"></i>
-                <span>QR</span>
-              </button>
-            </td>
+            <td class="py-3 px-3.5 text-center whitespace-nowrap">${pngBtn}</td>
             ${adminCell}
           </tr>
         `;
@@ -779,13 +887,129 @@
     }
 
     // =========================================================================
-    // CRUD ADMINISTRATOR (TAMBAH, EDIT, HAPUS)
+    // MODAL DETAIL TAMU (SAAT NAMA TAMU DIKLIK)
+    // =========================================================================
+    function openDetailModal(guestId) {
+      const g = allGuests.find(item => item.id === guestId);
+      if (!g) return;
+      activeDetailGuestId = g.id;
+
+      const isCheckedIn = Boolean(g.checkinStatus === 'Sudah' || g.checkinTime);
+      document.getElementById('detailTitle').textContent = 'Detail Tamu • ' + (g.invitationNumber || g.id);
+      document.getElementById('detailQrImg').src = g.qrUrl || ('https://quickchart.io/qr?text=' + encodeURIComponent(g.id) + '&size=220&margin=2');
+      document.getElementById('detailIdQr').textContent = g.id || '-';
+      document.getElementById('detailInvBadge').textContent = 'No. ' + (g.invitationNumber || '-');
+      document.getElementById('detailCatBadge').textContent = g.category || 'Reguler';
+
+      const stBadge = document.getElementById('detailStatusBadge');
+      if (isCheckedIn) {
+        stBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        stBadge.textContent = 'Sudah Check-in';
+      } else {
+        stBadge.className = 'text-xs font-bold px-2.5 py-0.5 rounded bg-slate-200 text-slate-700';
+        stBadge.textContent = 'Belum Check-in';
+      }
+
+      document.getElementById('detailName').textContent = g.name || '-';
+      document.getElementById('detailTableNo').textContent = g.tableNo || '-';
+      document.getElementById('detailPhone').textContent = g.phone || '-';
+
+      document.getElementById('detailAdults').textContent = g.adults ?? 0;
+      document.getElementById('detailChildren').textContent = g.children ?? 0;
+      document.getElementById('detailNannies').textContent = g.nannies ?? 0;
+      document.getElementById('detailSouvenir').textContent = g.qtySouvenir ?? 0;
+      document.getElementById('detailHampers').textContent = g.qtyHampers ?? 0;
+
+      document.getElementById('detailCheckinTime').textContent = g.checkinTime || '-';
+      document.getElementById('detailCheckinOp').textContent = g.checkinOperator || '-';
+      document.getElementById('detailSouvTime').textContent = g.souvenirTime || '-';
+      document.getElementById('detailSouvOp').textContent = g.souvenirOperator || '-';
+
+      const pngBtn = document.getElementById('detailPngBtn');
+      const pngMissing = document.getElementById('detailPngMissing');
+      if (g.pngUrl) {
+        pngBtn.href = g.pngUrl;
+        pngBtn.classList.remove('hidden');
+        pngMissing.classList.add('hidden');
+      } else {
+        pngBtn.classList.add('hidden');
+        pngMissing.classList.remove('hidden');
+      }
+
+      const waBtn = document.getElementById('detailWaBtn');
+      const waHref = buildWaFallbackUrl(g, g.pngUrl);
+      if (waHref) {
+        waBtn.href = waHref;
+        waBtn.classList.remove('hidden');
+      } else {
+        waBtn.classList.add('hidden');
+      }
+
+      const editBtn = document.getElementById('detailEditBtn');
+      if (isAdminMode) editBtn.classList.remove('hidden');
+      else editBtn.classList.add('hidden');
+
+      document.getElementById('guestDetailModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeDetailModal() {
+      document.getElementById('guestDetailModal').classList.add('hidden');
+    }
+
+    function editFromDetailModal() {
+      const id = activeDetailGuestId;
+      closeDetailModal();
+      if (id) openEditModal(id);
+    }
+
+    function openNewGuestCardModal(guestData, message) {
+      document.getElementById('newCardDesc').textContent = message || 'Tamu baru berhasil disimpan ke Spreadsheet.';
+      document.getElementById('newCardName').textContent = guestData.name || '-';
+      document.getElementById('newCardId').textContent = guestData.id || '-';
+      document.getElementById('newCardInv').textContent = guestData.invitationNumber || '-';
+
+      const pngLink = document.getElementById('newCardPngLink');
+      const waLink = document.getElementById('newCardWaLink');
+      const warnEl = document.getElementById('newCardWarning');
+
+      if (guestData.pngUrl) {
+        pngLink.href = guestData.pngUrl;
+        pngLink.classList.remove('hidden');
+        warnEl.classList.add('hidden');
+      } else {
+        pngLink.classList.add('hidden');
+        warnEl.textContent = guestData.cardError
+          ? ('Tamu tersimpan, namun pembuatan PNG otomatis terkendala: ' + guestData.cardError)
+          : 'Tamu tersimpan; link PNG belum dihasilkan.';
+        warnEl.classList.remove('hidden');
+      }
+
+      const finalWaUrl = guestData.waUrl || buildWaFallbackUrl(guestData, guestData.pngUrl);
+      if (finalWaUrl) {
+        waLink.href = finalWaUrl;
+        waLink.classList.remove('hidden');
+      } else {
+        waLink.classList.add('hidden');
+      }
+
+      document.getElementById('newGuestCardModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeNewGuestCardModal() {
+      document.getElementById('newGuestCardModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // CRUD ADMINISTRATOR
     // =========================================================================
     function openAddModal() {
       if (!isAdminMode) return openLoginModal();
       document.getElementById('formMode').value = 'add';
       document.getElementById('formOriginalId').value = '';
       document.getElementById('guestModalTitle').textContent = 'Tambah Tamu Undangan Baru';
+      document.getElementById('saveGuestBtnText').textContent = 'Simpan & Buat Kartu PNG';
       document.getElementById('fieldId').value = '';
       document.getElementById('fieldId').disabled = false;
       document.getElementById('fieldId').classList.remove('bg-slate-100', 'text-slate-500');
@@ -811,6 +1035,7 @@
       document.getElementById('formMode').value = 'edit';
       document.getElementById('formOriginalId').value = g.id;
       document.getElementById('guestModalTitle').textContent = 'Edit Data Tamu Undangan';
+      document.getElementById('saveGuestBtnText').textContent = 'Simpan Perubahan';
       document.getElementById('fieldId').value = g.id;
       document.getElementById('fieldId').disabled = true;
       document.getElementById('fieldId').classList.add('bg-slate-100', 'text-slate-500');
@@ -837,8 +1062,9 @@
 
       const mode = document.getElementById('formMode').value;
       const btn = document.getElementById('saveGuestBtn');
+      const prevHtml = btn.innerHTML;
       btn.disabled = true;
-      btn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Menyimpan...</span>';
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>${mode === 'add' ? 'Menyimpan & Membuat PNG...' : 'Menyimpan...'}</span>`;
       lucide.createIcons();
 
       const payload = {
@@ -861,16 +1087,21 @@
       try {
         const res = await callGasApi(payload, 'POST');
         if (!res || !res.ok) {
-          throw new Error((res && res.message) || 'Gagal menyimpan perubahan.');
+          throw new Error((res && res.message) || 'Gagal menyimpan data.');
         }
         closeGuestModal();
-        showToast(res.message || 'Data berhasil disimpan.', 'success');
         await loadGuests(false);
+
+        if (mode === 'add' && res.guest) {
+          openNewGuestCardModal(res.guest, res.message);
+        } else {
+          showToast(res.message || 'Perubahan berhasil disimpan.', 'success');
+        }
       } catch (err) {
         showToast(err.message, 'error');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i data-lucide="save" class="w-4 h-4"></i><span>Simpan ke Spreadsheet</span>';
+        btn.innerHTML = prevHtml;
         lucide.createIcons();
       }
     }
@@ -900,40 +1131,13 @@
       }
     }
 
-    // =========================================================================
-    // PREVIEW QR & EXPORT CSV
-    // =========================================================================
-    function openQrModal(guestId) {
-      const g = allGuests.find(item => item.id === guestId);
-      if (!g) return;
-      document.getElementById('qrModalId').textContent = g.id;
-      document.getElementById('qrModalName').textContent = g.name;
-      document.getElementById('qrModalImg').src = g.qrUrl || ('https://quickchart.io/qr?text=' + encodeURIComponent(g.id) + '&size=220&margin=2');
-      document.getElementById('qrModalMeta').textContent = `No. Undangan: ${g.invitationNumber || '-'} • Kategori: ${g.category || '-'} • Meja: ${g.tableNo || '-'}`;
-
-      const pngWrap = document.getElementById('qrModalPngLinkWrap');
-      const pngLink = document.getElementById('qrModalPngLink');
-      if (g.pngUrl) {
-        pngLink.href = g.pngUrl;
-        pngWrap.classList.remove('hidden');
-      } else {
-        pngWrap.classList.add('hidden');
-      }
-      document.getElementById('qrPreviewModal').classList.remove('hidden');
-      lucide.createIcons();
-    }
-
-    function closeQrModal() {
-      document.getElementById('qrPreviewModal').classList.add('hidden');
-    }
-
     function exportCsv() {
       if (filteredGuests.length === 0) return showToast('Tidak ada data untuk diunduh.', 'error');
-      const headers = ['No Undangan', 'ID QR', 'Nama', 'Kategori', 'Nomor Meja', 'No Telepon', 'Dewasa', 'Anak', 'Suster', 'Souvenir', 'Hampers', 'Status Check-in', 'Waktu Check-in'];
+      const headers = ['No Undangan', 'ID QR', 'Nama', 'Kategori', 'Nomor Meja', 'No Telepon', 'Dewasa', 'Anak', 'Suster', 'Souvenir', 'Hampers', 'Status Check-in', 'Waktu Check-in', 'Link Kartu PNG'];
       const rows = filteredGuests.map(g => [
         g.invitationNumber, g.id, g.name, g.category, g.tableNo, g.phone,
         g.adults, g.children, g.nannies, g.qtySouvenir, g.qtyHampers,
-        g.checkinStatus || 'Belum', g.checkinTime || ''
+        g.checkinStatus || 'Belum', g.checkinTime || '', g.pngUrl || ''
       ]);
       const csvContent = [headers, ...rows]
         .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
@@ -948,9 +1152,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // =========================================================================
-    // BOOTSTRAP SAAT HALAMAN DIBUKA
-    // =========================================================================
     window.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
       const requestedMode = getRequestedModeFromUrl();
@@ -958,7 +1159,6 @@
 
       if (requestedMode === 'admin') {
         if (savedPass) {
-          // Verifikasi ulang sesi tersimpan
           const check = await callGasApi({ action: 'verify_admin', password: savedPass }, 'GET').catch(() => null);
           if (check && check.ok) {
             isAdminMode = true;
