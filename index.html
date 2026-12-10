@@ -170,24 +170,24 @@
       <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 pt-1 border-t border-slate-100">
         <div>
           <span id="filteredCount" class="font-bold text-slate-800">0</span> dari <span id="totalCount" class="font-bold text-slate-800">0</span> tamu
-          <span class="text-slate-400">• Ketuk nama tamu untuk lihat kartu PNG &amp; detail</span>
+          <span class="text-slate-400">• Ketuk nama tamu untuk lihat detail &amp; kartu PNG</span>
         </div>
         <div id="lastSyncText" class="text-right">Memuat...</div>
       </div>
     </section>
 
-    <!-- Tabel Rapi Tanpa Geser Samping -->
+    <!-- Tabel List Tamu Rapi (Tanpa Geser Samping) -->
     <section class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
       <table class="w-full text-left border-collapse table-fixed">
         <thead>
           <tr class="navy-bg text-white text-[11px] sm:text-xs uppercase tracking-wider">
             <th class="py-3 px-2.5 sm:px-4 font-bold w-14 sm:w-20 text-center">No.</th>
-            <th class="py-3 px-2 sm:px-4 font-bold">Nama &amp; Info Tamu</th>
-            <th class="py-3 px-2 sm:px-4 font-bold w-24 sm:w-32 text-center">Status</th>
-            <th id="adminActionHeader" class="hidden py-3 px-2 sm:px-4 font-bold w-20 sm:w-24 text-center">Aksi</th>
+            <th class="py-3 px-2 sm:px-4 font-bold">Nama Tamu</th>
+            <th class="py-3 px-2 sm:px-4 font-bold w-24 sm:w-28 text-center">Status</th>
+            <th id="adminActionHeader" class="hidden py-3 px-2 sm:px-3 font-bold w-20 sm:w-24 text-center">Aksi</th>
           </tr>
         </thead>
-        <tbody id="guestTableBody" class="divide-y divide-slate-200 text-sm">
+        <tbody id="guestTableBody" class="divide-y divide-slate-200/80 text-sm">
           <tr>
             <td colspan="4" class="py-12 text-center text-slate-500">
               <div class="inline-flex items-center gap-2 font-medium text-xs sm:text-sm">
@@ -577,6 +577,14 @@
       return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
     }
 
+    function getInitials(name) {
+      const cleaned = String(name || '').replace(/^(kel\.?|bpk\.?|ibu\.?|sdr\.?|sdri\.?|dr\.?|prof\.?)\s+/i, '').trim();
+      const parts = cleaned.split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'TM';
+      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       const el = document.createElement('div');
@@ -714,7 +722,7 @@
     }
 
     // =========================================================================
-    // LOAD DATA & RENDER TABEL RAPI (TANPA GESER SAMPING)
+    // LOAD DATA & RENDER LIST TAMU (HANYA NAMA & KATEGORI DI DEPAN)
     // =========================================================================
     async function loadGuests(notify = false) {
       const icon = document.getElementById('refreshIcon');
@@ -825,7 +833,7 @@
 
       tbody.innerHTML = filteredGuests.map(g => {
         const isCheckedIn = Boolean(g.checkinStatus === 'Sudah' || g.checkinTime);
-        const totalPax = Number(g.adults || 0) + Number(g.children || 0) + Number(g.nannies || 0);
+        const initials = getInitials(g.name);
 
         const statusBadge = isCheckedIn
           ? `<span class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-100 text-emerald-800">
@@ -835,21 +843,9 @@
                Belum
              </span>`;
 
-        const categoryChip = g.category
-          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-sky-50 text-sky-900 border border-sky-200">${escapeHtml(g.category)}</span>`
-          : '';
-
-        const tableChip = g.tableNo
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">Meja ${escapeHtml(g.tableNo)}</span>`
-          : '';
-
-        const paxChip = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-800">${totalPax} Pax</span>`;
-
-        const pngIndicator = g.pngUrl
-          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-               <i data-lucide="image" class="w-3 h-3"></i> PNG Siap
-             </span>`
-          : '';
+        const categoryLabel = g.category
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#16365d]/8 text-[#16365d] border border-[#16365d]/15">${escapeHtml(g.category)}</span>`
+          : `<span class="text-[11px] text-slate-400">Umum</span>`;
 
         const adminCell = isAdminMode
           ? `<td class="py-3.5 px-2 sm:px-3 text-center align-middle">
@@ -865,22 +861,25 @@
           : '';
 
         return `
-          <tr class="hover:bg-slate-50/90 transition">
-            <td class="py-3.5 px-2.5 sm:px-4 font-mono text-xs sm:text-sm font-extrabold text-slate-600 text-center align-top pt-4">
+          <tr class="hover:bg-sky-50/40 transition">
+            <td class="py-3.5 px-2.5 sm:px-4 font-mono text-xs sm:text-sm font-extrabold text-slate-500 text-center align-middle">
               ${escapeHtml(g.invitationNumber || '-')}
             </td>
-            <td class="py-3.5 px-2 sm:px-4 align-top">
-              <button type="button" onclick="openDetailModal('${escapeHtml(g.id)}')" class="text-left group block w-full">
-                <div class="inline-flex items-center gap-1 font-extrabold text-sm sm:text-[15px] text-slate-900 group-hover:text-[#16365d] transition leading-snug break-words">
-                  <span>${escapeHtml(g.name)}</span>
-                  <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-[#16365d] group-hover:translate-x-0.5 transition shrink-0"></i>
+            <td class="py-3.5 px-2 sm:px-4 align-middle">
+              <button type="button" onclick="openDetailModal('${escapeHtml(g.id)}')" class="w-full text-left group flex items-center gap-3 focus:outline-none">
+                <div class="w-9 h-9 rounded-full bg-[#16365d]/10 group-hover:bg-[#16365d] text-[#16365d] group-hover:text-white font-extrabold text-xs flex items-center justify-center shrink-0 transition">
+                  ${escapeHtml(initials)}
                 </div>
-                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                  ${categoryChip}
-                  ${tableChip}
-                  ${paxChip}
-                  ${pngIndicator}
-                  <span class="font-mono text-[10px] text-slate-400">${escapeHtml(g.id || '')}</span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-extrabold text-sm sm:text-[15px] text-slate-900 group-hover:text-[#16365d] transition leading-snug break-words">
+                      ${escapeHtml(g.name)}
+                    </span>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-[#16365d] group-hover:translate-x-0.5 transition shrink-0"></i>
+                  </div>
+                  <div class="mt-1">
+                    ${categoryLabel}
+                  </div>
                 </div>
               </button>
             </td>
