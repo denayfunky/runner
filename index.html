@@ -72,7 +72,7 @@
         </div>
         <div>
           <p class="text-sm font-bold text-amber-950">Mode Administrator Aktif</p>
-          <p class="text-xs text-amber-800">Tambah tamu baru langsung membuat Kartu PNG &amp; Link WA otomatis. Klik nama tamu untuk detail lengkap.</p>
+          <p class="text-xs text-amber-800">Tambah tamu baru langsung membuat Kartu PNG &amp; Link WA otomatis. Klik Detail pada tamu untuk informasi lengkap.</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
@@ -159,18 +159,13 @@
             <option value="sudah">Sudah Hadir</option>
             <option value="belum">Belum Hadir</option>
           </select>
-
-          <!--<button onclick="exportCsv()" title="Unduh CSV" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border border-slate-300 hover:bg-slate-50 text-xs font-bold text-slate-700 transition shrink-0">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            <span class="hidden sm:inline">CSV</span>
-          </button>-->
         </div>
       </div>
 
       <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-500 pt-1 border-t border-slate-100">
         <div>
           <span id="filteredCount" class="font-bold text-slate-800">0</span> dari <span id="totalCount" class="font-bold text-slate-800">0</span> tamu
-          <span class="text-slate-400">• Ketuk nama tamu untuk lihat detail &amp; kartu PNG</span>
+          <span class="text-slate-400">• Klik Detail untuk lihat kartu PNG &amp; info lengkap</span>
         </div>
         <div id="lastSyncText" class="text-right">Memuat...</div>
       </div>
@@ -183,7 +178,7 @@
           <tr class="navy-bg text-white text-[11px] sm:text-xs uppercase tracking-wider">
             <th class="py-3 px-2.5 sm:px-4 font-bold w-14 sm:w-20 text-center">No.</th>
             <th class="py-3 px-2 sm:px-4 font-bold">Nama Tamu</th>
-            <th class="py-3 px-2 sm:px-4 font-bold w-24 sm:w-28 text-center">Status</th>
+            <th class="py-3 px-2 sm:px-4 font-bold w-24 sm:w-28 text-center">Info</th>
             <th id="adminActionHeader" class="hidden py-3 px-2 sm:px-3 font-bold w-20 sm:w-24 text-center">Aksi</th>
           </tr>
         </thead>
@@ -212,7 +207,7 @@
     </div>
   </footer>
 
-  <!-- MODAL DETAIL LENGKAP TAMU (SAAT NAMA TAMU DIKLIK) -->
+  <!-- MODAL DETAIL LENGKAP TAMU -->
   <div id="guestDetailModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4" onclick="if(event.target===this) closeDetailModal()">
     <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden border border-slate-200 max-h-[92vh] flex flex-col">
       <div class="navy-bg text-white px-5 py-4 flex items-center justify-between shrink-0">
@@ -234,7 +229,7 @@
           <div class="flex-1 text-center sm:text-left space-y-1.5 min-w-0">
             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
               <span id="detailInvBadge" class="font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-[#16365d] text-white"></span>
-              <span id="detailCatBadge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-sky-100 text-sky-900"></span>
+              <span id="detailCatBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded bg-sky-100 text-sky-900"></span>
               <span id="detailStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded"></span>
             </div>
             <h3 id="detailName" class="text-lg font-extrabold text-slate-900 break-words"></h3>
@@ -577,12 +572,36 @@
       return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
     }
 
-    function getInitials(name) {
-      const cleaned = String(name || '').replace(/^(kel\.?|bpk\.?|ibu\.?|sdr\.?|sdri\.?|dr\.?|prof\.?)\s+/i, '').trim();
-      const parts = cleaned.split(/\s+/).filter(Boolean);
-      if (parts.length === 0) return 'TM';
-      if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    function getCategoryStyle(category) {
+      const val = String(category || '').toLowerCase();
+      if (val.includes('vip')) {
+        return {
+          cls: 'bg-amber-50 text-amber-800 border-amber-200/90',
+          icon: 'crown'
+        };
+      }
+      if (val.includes('keluarga')) {
+        return {
+          cls: 'bg-sky-50 text-sky-800 border-sky-200/90',
+          icon: 'heart'
+        };
+      }
+      if (val.includes('teman') || val.includes('sahabat')) {
+        return {
+          cls: 'bg-indigo-50 text-indigo-800 border-indigo-200/90',
+          icon: 'sparkles'
+        };
+      }
+      if (val.includes('rekan') || val.includes('kerja') || val.includes('kantor')) {
+        return {
+          cls: 'bg-teal-50 text-teal-800 border-teal-200/90',
+          icon: 'briefcase'
+        };
+      }
+      return {
+        cls: 'bg-slate-100/90 text-slate-700 border-slate-200',
+        icon: 'tag'
+      };
     }
 
     function showToast(message, type = 'info') {
@@ -722,7 +741,7 @@
     }
 
     // =========================================================================
-    // LOAD DATA & RENDER LIST TAMU (HANYA NAMA & KATEGORI DI DEPAN)
+    // LOAD DATA & RENDER LIST TAMU
     // =========================================================================
     async function loadGuests(notify = false) {
       const icon = document.getElementById('refreshIcon');
@@ -832,23 +851,18 @@
       }
 
       tbody.innerHTML = filteredGuests.map(g => {
-        const isCheckedIn = Boolean(g.checkinStatus === 'Sudah' || g.checkinTime);
-        const initials = getInitials(g.name);
+        const catText = g.category || 'Umum';
+        const catStyle = getCategoryStyle(catText);
 
-        const statusBadge = isCheckedIn
-          ? `<span class="inline-flex items-center justify-center gap-1 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-100 text-emerald-800">
-               <i data-lucide="check" class="w-3.5 h-3.5"></i> Hadir
-             </span>`
-          : `<span class="inline-flex items-center justify-center px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-semibold bg-slate-100 text-slate-500">
-               Belum
-             </span>`;
-
-        const categoryLabel = g.category
-          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#16365d]/8 text-[#16365d] border border-[#16365d]/15">${escapeHtml(g.category)}</span>`
-          : `<span class="text-[11px] text-slate-400">Umum</span>`;
+        const categoryBadge = `
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${catStyle.cls}">
+            <i data-lucide="${catStyle.icon}" class="w-3 h-3 shrink-0"></i>
+            <span>${escapeHtml(catText)}</span>
+          </span>
+        `;
 
         const adminCell = isAdminMode
-          ? `<td class="py-3.5 px-2 sm:px-3 text-center align-middle">
+          ? `<td class="py-4 px-2 sm:px-3 text-center align-middle">
                <div class="inline-flex items-center justify-center gap-1">
                  <button onclick="openEditModal('${escapeHtml(g.id)}')" title="Edit Data Tamu" class="p-1.5 rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200 transition">
                    <i data-lucide="pencil" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
@@ -861,30 +875,22 @@
           : '';
 
         return `
-          <tr class="hover:bg-sky-50/40 transition">
-            <td class="py-3.5 px-2.5 sm:px-4 font-mono text-xs sm:text-sm font-extrabold text-slate-500 text-center align-middle">
+          <tr class="hover:bg-slate-50/90 transition">
+            <td class="py-4 px-2.5 sm:px-4 font-mono text-xs sm:text-sm font-bold text-slate-400 text-center align-middle">
               ${escapeHtml(g.invitationNumber || '-')}
             </td>
-            <td class="py-3.5 px-2 sm:px-4 align-middle">
-              <button type="button" onclick="openDetailModal('${escapeHtml(g.id)}')" class="w-full text-left group flex items-center gap-3 focus:outline-none">
-                <div class="w-9 h-9 rounded-full bg-[#16365d]/10 group-hover:bg-[#16365d] text-[#16365d] group-hover:text-white font-extrabold text-xs flex items-center justify-center shrink-0 transition">
-                  ${escapeHtml(initials)}
-                </div>
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-center gap-1.5">
-                    <span class="font-extrabold text-sm sm:text-[15px] text-slate-900 group-hover:text-[#16365d] transition leading-snug break-words">
-                      ${escapeHtml(g.name)}
-                    </span>
-                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 group-hover:text-[#16365d] group-hover:translate-x-0.5 transition shrink-0"></i>
-                  </div>
-                  <div class="mt-1">
-                    ${categoryLabel}
-                  </div>
-                </div>
-              </button>
+            <td class="py-4 px-2 sm:px-4 align-middle">
+              <div class="font-bold text-sm sm:text-[15px] text-slate-900 leading-snug break-words">
+                ${escapeHtml(g.name)}
+              </div>
+              <div class="mt-1.5">
+                ${categoryBadge}
+              </div>
             </td>
-            <td class="py-3.5 px-2 sm:px-4 text-center align-middle">
-              ${statusBadge}
+            <td class="py-4 px-2 sm:px-4 text-center align-middle">
+              <button type="button" onclick="openDetailModal('${escapeHtml(g.id)}')" class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg bg-[#16365d]/8 hover:bg-[#16365d] text-[#16365d] hover:text-white border border-[#16365d]/20 text-xs font-bold transition">
+                <span>Detail</span>
+              </button>
             </td>
             ${adminCell}
           </tr>
@@ -895,7 +901,7 @@
     }
 
     // =========================================================================
-    // MODAL DETAIL TAMU (SAAT NAMA TAMU DIKLIK)
+    // MODAL DETAIL TAMU
     // =========================================================================
     function openDetailModal(guestId) {
       const g = allGuests.find(item => item.id === guestId);
@@ -1137,27 +1143,6 @@
       } catch (err) {
         showToast(err.message, 'error');
       }
-    }
-
-    function exportCsv() {
-      if (filteredGuests.length === 0) return showToast('Tidak ada data untuk diunduh.', 'error');
-      const headers = ['No Undangan', 'ID QR', 'Nama', 'Kategori', 'Nomor Meja', 'No Telepon', 'Dewasa', 'Anak', 'Suster', 'Souvenir', 'Hampers', 'Status Check-in', 'Waktu Check-in', 'Link Kartu PNG'];
-      const rows = filteredGuests.map(g => [
-        g.invitationNumber, g.id, g.name, g.category, g.tableNo, g.phone,
-        g.adults, g.children, g.nannies, g.qtySouvenir, g.qtyHampers,
-        g.checkinStatus || 'Belum', g.checkinTime || '', g.pngUrl || ''
-      ]);
-      const csvContent = [headers, ...rows]
-        .map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
-        .join('\n');
-
-      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Database_Tamu_Undangan.csv';
-      a.click();
-      URL.revokeObjectURL(url);
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
